@@ -1,0 +1,411 @@
+# LifeOS MVP Technical Design
+
+## 1. Architecture
+
+Use feature-first modular architecture.
+
+Layers:
+- Presentation
+- Domain
+- Data
+
+Dependencies must point inward.
+Domain must not depend on Flutter or Drift.
+
+Status and priority values:
+- `core/database/tables.dart` keeps the string constants used by
+  Drift column defaults (`TaskStatus`, `TaskPriority`). They are a
+  storage detail and are only imported by the data layer.
+- Each feature defines its own domain enums
+  (e.g. `features/tasks/domain/entities/`). The data layer maps between
+  the stored strings and the domain enums. Stored strings never change.
+
+## 2. State Management
+
+Use Riverpod.
+
+Each feature exposes providers for:
+- Data streams
+- Current state
+- User actions
+- Loading and error states
+
+Use reactive database streams where appropriate.
+
+Conventions:
+- Lists and single records are exposed as `StreamProvider` /
+  `StreamProvider.family` (or `FutureProvider.family` for one-shot reads).
+- User actions (create, update, change status, archive, restore) are
+  exposed through an `AsyncNotifier` per screen or per feature.
+- Repository, data source and use case providers are plain `Provider`s so
+  tests can override them. The database comes from `appDatabaseProvider`.
+- The current time is injected through a provider returning
+  `DateTime Function()` (UTC-capable). No new package is added for this.
+
+## 3. Navigation
+
+Use GoRouter.
+
+Bottom navigation (unchanged, exactly four tabs):
+- Today
+- Schedule
+- Habits
+- Review
+
+No fifth tab is added.
+
+Tasks routes (full-screen routes outside the tab shell, so the bottom bar
+is hidden while the user is on them):
+- `/tasks`: task list screen.
+- `/tasks/new`: create task form.
+- `/tasks/:id/edit`: edit task form.
+
+`/tasks/new` and `/tasks/:id/edit` are declared as child routes of
+`/tasks`. The path strings are added to `AppRoutes`.
+
+The Today screen has a "View All Tasks" action that opens `/tasks` with
+`context.push`, so the system back button returns to Today.
+
+Task creation and editing use the dedicated routes above, not modal
+sheets. If `:id` does not match a task, the edit screen shows a
+"task not found" state (from `NotFoundFailure`) instead of crashing.
+
+## 4. Database
+
+Use Drift with SQLite.
+
+Tables:
+- Tasks
+- ScheduleEntries
+- Habits
+- HabitScheduleDays
+- HabitLogs
+- WeeklyReviews
+
+Use UUID primary keys.
+
+Create indexes for frequently queried columns.
+
+Add unique constraints:
+- HabitScheduleDays(habitId, weekday)
+- HabitLogs(habitId, localDate)
+- WeeklyReviews(weekStartLocal)
+
+Use explicit foreign key relationships.
+
+### 4.1 Tasks table (schema version 2)
+
+| Column | Type | Null | Default |
+|---|---|---|---|
+| id | TEXT (UUID v4), primary key | no | none |
+| title | TEXT, length 1-200 | no | none |
+| description | TEXT | yes | none |
+| priority | TEXT: low, medium, high | no | medium |
+| area | TEXT, canonical lowercase | yes | none |
+| status | TEXT: todo, inProgress, done, archived | no | todo |
+| dueDateUtcMs | INTEGER | yes | none |
+| createdAtUtcMs | INTEGER | no | none |
+| updatedAtUtcMs | INTEGER | no | none |
+| completedAtUtcMs | INTEGER (new in v2, declared last) | yes | none |
+
+Indexes: `idx_tasks_due_date` (dueDateUtcMs), `idx_tasks_status` (status).
+No new index is added in v2.
+
+There is no `CHECK` constraint on `status` or `priority`. Validity is
+enforced in the domain layer (see 6.2). Adding a `CHECK` would need a
+table rebuild in SQLite and is out of scope.
+
+### 4.2 Schema versioning and migrations
+
+- Schema version 1: the original six tables.
+- Schema version 2: adds nullable `tasks.completedAtUtcMs`.
+
+Migration v1 to v2 (`onUpgrade`, step `if (from < 2)`):
+- `m.addColumn(tasks, tasks.completedAtUtcMs)` only.
+- No data is rewritten, deleted or backfilled.
+- Existing `done` tasks keep `completedAtUtcMs = null`. No completion time
+  is invented for them.
+- `onCreate` (`createAll`) creates the v2 schema for new installs.
+- `beforeOpen` keeps `PRAGMA foreign_keys = ON`.
+
+Migration tests are described in section 10.
+
+Drift schema snapshot files are not used (`drift_dev schema dump` does not
+work with the pinned package versions, and dependencies are not changed).
+The approved migration testing strategy is a hand-built SQL fixture:
+`test/fixtures/database/v1_schema.sql` is the exact version 1 schema. The
+column `completedAtUtcMs` is declared last in `tables.dart` because
+`ALTER TABLE ADD COLUMN` appends it, so an upgraded database and a fresh v2
+database have the same column order.
+
+Note: the title length limit (1-200) is a Dart-side Drift check, not an SQL
+`CHECK` constraint. Domain validation (section 6.2) is the real enforcement.
+
+## 5. Date and Time
+
+Use UTC timestamps for absolute instants.
+Use local_date strings for habit logs.
+
+Use ISO weekday convention:
+Monday = 1, Sunday = 7.
+
+Weekly recurring schedules use local weekday
+and minute-of-day fields.
+
+### 5.1 Task due dates (local-time semantics)
+
+A task due date is a local calendar day chosen by the user. It is stored
+in `dueDateUtcMs` as the UTC millisecond value of that day's local
+midnight (`DateTime(y, m, d).toUtc().millisecondsSinceEpoch`). The form
+picks a date only, with no time of day.
+
+Queries use half-open local-day ranges, never fixed 24 hour offsets:
+- `startOfDay(d) = DateTime(d.year, d.month, d.day)` in local time.
+- `startOfNextDay(d) = DateTime(d.year, d.month, d.day + 1)` in local
+  time. Building it from calendar fields keeps days correct across
+  daylight-saving changes (23 or 25 hour days).
+- A task is "due on d" when
+  `startOfDay(d).toUtc() <= dueDateUtcMs < startOfNextDay(d).toUtc()`.
+- A task is "overdue" when `dueDateUtcMs < startOfDay(today).toUtc()` and
+  its status is `todo` or `inProgress`.
+- Tasks with no due date never match a "due on" or "overdue" query.
+
+Range matching (not equality) means any stored instant inside the local
+day matches, so rows with a non-midnight value still behave correctly.
+
+The range calculation lives in one domain helper. Repositories receive
+the already computed UTC bounds, so the data layer has no timezone logic.
+Display converts back with `DateTime.fromMillisecondsSinceEpoch(ms)` and
+formats the local date.
+
+### 5.2 Task timestamps
+
+- `createdAtUtcMs` is set once at creation.
+- `updatedAtUtcMs` is set to the injected clock's current time on every
+  write to a task, including status changes, archive and restore.
+- `completedAtUtcMs` follows section 6.3.
+
+## 6. Task Module
+
+### 6.1 Domain entity
+
+`Task` is an immutable entity with: id, title, description, priority
+(enum), area, status (enum), dueDate (local date, nullable),
+completedAt (nullable), createdAt, updatedAt. It has no Flutter or Drift
+imports. Conversion to and from `dueDateUtcMs` happens in the data
+layer mapper using the rules in 5.1.
+
+### 6.2 Normalization and validation
+
+Validation happens in the domain (use cases or entity factory) before
+anything reaches the database. Failures are `ValidationFailure`.
+
+Title:
+- Trim leading and trailing whitespace.
+- Reject if empty after trimming.
+- Reject if longer than 200 characters after trimming.
+- Internal whitespace is preserved as typed.
+- Case is preserved.
+
+Description:
+- Trim. An empty result is stored as null.
+
+Area:
+- Trim leading and trailing whitespace.
+- Convert to lowercase using `toLowerCase()` for canonical storage.
+- An empty result is stored as null.
+- Reject if longer than 50 characters after normalization (assumption, to be confirmed).
+- Presentation formats the label for display (first letter uppercase,
+  e.g. `learning` is shown as `Learning`). The formatting is a
+  presentation helper and is never written back to the database.
+- Suggested areas offered by the form: work, learning, coding, content,
+  health, personal. Custom values are allowed. There is no Areas table.
+- Suggestions shown in the UI are the six defaults plus distinct areas
+  already used by existing tasks.
+
+Priority:
+- Must be one of low, medium, high. Default is medium.
+
+Status:
+- Must be one of todo, inProgress, done, archived. A new task is always
+  created with status `todo`.
+
+### 6.3 Status lifecycle and completion timestamp
+
+Allowed transitions (from to):
+
+| From | Allowed targets |
+|---|---|
+| todo | inProgress, done, archived |
+| inProgress | todo, done, archived |
+| done | todo, inProgress, archived |
+| archived | todo |
+
+Any other transition, including a transition to the current status, is
+rejected with `ValidationFailure` and changes nothing.
+
+The transition table is defined once in the domain and is used by both
+use cases and the UI (to only offer valid actions).
+
+`completedAtUtcMs` rules, applied in the same write as the status change:
+
+| Transition | completedAtUtcMs |
+|---|---|
+| any to done | set to now |
+| done to todo or inProgress | cleared (null) |
+| done to archived | kept as is |
+| todo or inProgress to archived | stays null |
+| archived to todo (restore) | cleared (null) |
+
+Also:
+- Archiving never deletes data. An archived task is still a row.
+- `updateStatus` is the only operation that changes `status` or
+  `completedAtUtcMs`. `updateTask` edits content fields only (title,
+  description, priority, area, due date) and never touches these two.
+- Archived tasks cannot be edited. The user restores them first.
+  (Assumption, to be confirmed.)
+- A `done` task that was migrated from v1 has a null `completedAtUtcMs`.
+  Reopening it keeps null, and completing it again sets a new timestamp.
+  Weekly statistics (Phase 7) count a task as completed in a week only
+  when `completedAtUtcMs` is inside that week and the task is `done`, or
+  `archived` with a non-null `completedAtUtcMs`. Migrated tasks with a
+  null timestamp are not counted in any week.
+
+### 6.4 Listing and ordering
+
+- `watchTasks()` returns non-archived tasks by default, with an optional
+  filter by status (including archived).
+- Default order: due date ascending with tasks without a due date last,
+  then priority high to low, then `createdAtUtcMs` ascending.
+- Dashboard "tasks due today" uses `watchTasksForDate(date)` per 5.1 and
+  excludes archived tasks.
+
+## 7. Repository Contracts
+
+TaskRepository (interface in `features/tasks/domain/repositories/`). It only
+stores and loads data. All rules (validation, transitions, completion time)
+are in the use cases.
+- watchTasks({TaskStatus? status}): no status means non-archived
+- watchTasksForDate(LocalDayRange day): the use case builds the UTC range
+- getTask(id)
+- getUsedAreas(): for form suggestions
+- createTask(task)
+- updateTask(task): content fields and updatedAt only
+- updateStatus(TaskStatusUpdate): writes status, completedAt and updatedAt
+  only if the stored status still equals the validated `expectedStatus`
+
+Task use cases (`features/tasks/domain/usecases/`): CreateTask, UpdateTask,
+ChangeTaskStatus, ArchiveTask, RestoreTask, GetTask, WatchTasks,
+WatchTasksForDate, GetAreaSuggestions. Archive and restore are use cases on
+top of ChangeTaskStatus, not repository methods. RestoreTask only accepts
+archived tasks.
+
+Shared time helpers live in `lib/core/time/`: `Clock` (injectable "now")
+and `LocalDayRange` / `localDateOnly` (section 5.1).
+
+ScheduleRepository:
+- watchScheduleForDate(date)
+- watchWeeklySchedule()
+- createEntry(entry)
+- updateEntry(entry)
+- deactivateEntry(id)
+
+HabitRepository:
+- watchHabits()
+- createHabit(habit)
+- updateHabit(habit)
+- watchLogs(dateRange)
+- setHabitLog(habitId, date, status)
+
+ReviewRepository:
+- getReview(weekStart)
+- saveReview(review)
+- getWeeklyStatistics(weekStart)
+
+## 8. Dashboard Data
+
+Dashboard combines:
+- Today's schedule
+- Tasks due today
+- Habits scheduled today
+- Today's completion summary
+
+Do not duplicate source data in dashboard tables.
+
+The Today screen also offers the "View All Tasks" action (section 3).
+
+## 9. Error Handling
+
+The existing `Failure` hierarchy in `core/failures/failure.dart` is used
+as is, with no new failure types and no Result/Either dependency:
+- `ValidationFailure`: invalid input, including invalid status
+  transitions and edits to archived tasks.
+- `DatabaseFailure`: the database rejected an operation or failed
+  unexpectedly in a way that is not a validation error.
+- `NotFoundFailure`: the requested record does not exist
+  (`getTask`, `updateTask`, `updateStatus`, `archiveTask`).
+- `DuplicateFailure`: a unique record already exists. Tasks have no unique
+  key besides the UUID, so the task module does not normally raise it.
+
+Propagation:
+1. Use cases validate and normalize, and throw `ValidationFailure`.
+2. The data layer repository is the only place that catches Drift and
+   SQLite exceptions. It converts them to `DatabaseFailure` (or
+   `NotFoundFailure` when a target row is missing). It rethrows with the
+   original stack trace (`Error.throwWithStackTrace`).
+3. A `Failure` that already is a `Failure` is rethrown unchanged.
+4. Any other error type (for example a programming error) is not caught
+   and not converted. It must not be silently swallowed.
+5. Repository stream methods surface failures as stream errors.
+6. Providers expose failures through `AsyncValue.error`. `AsyncNotifier`
+   actions use `AsyncValue.guard`-style handling that stores a `Failure`
+   in state and leaves unexpected errors visible (Riverpod's error
+   reporting, not hidden).
+7. `AppProviderObserver` (`lib/app/`) reports provider errors that are
+   not a `Failure` to `FlutterError.reportError`, so unexpected errors in
+   streams and futures are visible and not swallowed.
+8. Presentation maps a `Failure` to a user message using
+   `failure.message` (for example a snackbar for actions, an error state
+   widget with a retry action for lists, inline field errors for
+   `ValidationFailure` in forms). Raw exception text is never shown.
+
+`Failure` is a sealed class that does not currently implement
+`Exception`. It is thrown as is, which is valid Dart. Making it
+`implements Exception` is optional and is left to implementation. If
+done, it is a non-breaking edit to `failure.dart`.
+
+Every screen handles loading, error, empty and success states.
+
+## 10. Testing
+
+Test:
+- Task status transitions (every allowed and every rejected pair)
+- Task completion timestamp behavior
+- Task title, description and area normalization
+- Local-day range calculation, including a daylight-saving boundary
+- Schedule validation
+- Recurring event filtering
+- Habit duplicate prevention
+- Weekly statistics
+- Database persistence
+- Database migrations
+
+Migration tests (schema 1 to 2):
+- Build a database from `test/fixtures/database/v1_schema.sql`, set
+  `PRAGMA user_version = 1`, insert task rows in each status (including a
+  `done` row), then open it with the current `AppDatabase` so `onUpgrade`
+  runs.
+- Verify that all rows and all existing column values are unchanged.
+- Verify that the new column exists and is null for existing rows,
+  including migrated `done` rows.
+- Verify that a task can be written and read with a non-null
+  `completedAtUtcMs` after the upgrade.
+- Verify that existing unique constraints still reject duplicates.
+- Verify that the upgraded schema behaves like a fresh v2 install: compare
+  `PRAGMA table_info`, `foreign_key_list`, `index_list` and the index
+  definitions in `sqlite_master` for every table.
+- Verify `PRAGMA foreign_keys` is on after upgrade.
+- Update the existing `schemaVersion` assertion from 1 to 2.
+
+Repository tests use `NativeDatabase.memory()`. Widget tests override the
+repository or database providers.
