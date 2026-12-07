@@ -321,10 +321,12 @@ HabitRepository (details in section 12.4):
 - saveLog(log)
 - deleteLog(habitId, date)
 
-ReviewRepository:
-- getReview(weekStart)
+ReviewRepository (details in section 14.3):
+- watchReview(weekStart)
 - saveReview(review)
-- getWeeklyStatistics(weekStart)
+
+Weekly statistics are calculated in the domain from the task and habit
+repositories (section 14.2), not by the review repository.
 
 ## 8. Dashboard Data
 
@@ -645,3 +647,75 @@ state, all sections together with ordering, progress updating after
 completing a task or a habit, skipping a habit, loading, error with retry
 for a section and for habits, the generic message for unexpected errors,
 the tab buttons and opening an event.
+
+## 14. Weekly Review (Phase 7)
+
+No schema change: `WeeklyReviews` is used as declared (one row per week,
+unique `weekStartLocal`). Decisions marked "assumption" are to be confirmed.
+
+### 14.1 Screen
+
+The Review tab shows one week at a time (Monday to Sunday) with the same
+week navigation as the Schedule screen. The current week is shown first.
+Past and future weeks can be opened (assumption: future weeks show no
+data, and their notes can be written in advance). Three cards:
+
+- Tasks completed: the count and the list, with completion date.
+- Habits: the total completion of all habits and one line per habit.
+- Notes: a text field with an explicit "Save notes" button.
+
+Loading, error (with retry) and empty states are handled for the
+statistics and for the notes separately, so one failure does not hide the
+other.
+
+### 14.2 Statistics
+
+`calculateWeeklyStatistics` (review domain) is a pure function.
+
+Tasks (requirement 5.1):
+- A task counts in a week when its `completedAt` is inside the week, in
+  local time, as a half-open range from Monday 00:00 (inclusive) to the next
+  Monday 00:00 (exclusive), and it is `done`, or `archived` with a
+  completion time (design.md section 6.3).
+- Tasks with no completion time (completed before schema version 2) are
+  never counted in any week.
+- Reopening a task clears its completion time, so it leaves the week it was
+  counted in.
+- The range comes from `LocalDayRange.week`, built from calendar fields, so
+  weeks with a daylight-saving change are correct.
+- The task repository gets `watchTasksCompletedIn(LocalDayRange)`, ordered by
+  completion time, then id. Archived tasks are included only if they have a
+  completion time.
+
+Habits (requirement 5.2):
+- Uses `calculateHabitCompletion` (section 12.3) for each active habit. A past
+  week counts every scheduled day from the habit's start date. The current
+  week counts days up to today. A future week counts nothing.
+- Habits with nothing counted in the week are not listed.
+- Removed (inactive) habits are not included, even for past weeks where they
+  have logs (assumption: the review shows the habits the user still keeps).
+- Totals add up scheduled, completed and skipped over the listed habits.
+
+### 14.3 Notes and repository
+
+- `SaveWeeklyNotes(weekStart, notes)` moves `weekStart` to its Monday,
+  trims the notes and stores empty notes as null (requirements 5.3, 5.4).
+- `ReviewRepository.saveReview` inserts, or updates the notes and
+  `updatedAt` of the existing review of that week, keeping its id and
+  `createdAt`, in one transaction. There is never a second review for the
+  same week.
+- Clearing notes keeps the review row with null notes. Data is never
+  deleted.
+- The notes field is filled once when a week is shown. Later changes to the
+  stream (for example after saving) do not overwrite what the user is
+  typing.
+
+### 14.4 Tests
+
+Statistics (counted and uncounted tasks, null completion time, ordering,
+past, current and future weeks, inactive habits, totals), week boundaries
+in the repository (start included, end excluded, a week with a clock
+change, archived tasks, reopened tasks), notes (trim, empty to null, same
+week updates, separate weeks), repository tests with an in-memory database
+and widget tests for the screen, week navigation, saving and loading
+notes, and the loading, error and generic error states.

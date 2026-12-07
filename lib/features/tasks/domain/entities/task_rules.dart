@@ -70,3 +70,18 @@ int compareTasksByDefaultOrder(Task a, Task b) {
   if (byCreated != 0) return byCreated;
   return a.id.compareTo(b.id);
 }
+
+/// Order of completed tasks: completion time ascending, then id.
+int compareTasksByCompletion(Task a, Task b) {
+  final aDone = a.completedAt;
+  final bDone = b.completedAt;
+  if (aDone != null && bDone != null) {
+    final byTime = aDone.compareTo(bDone);
+    if (byTime != 0) return byTime;
+  } else if (aDone != null) {
+    return -1;
+  } else if (bDone != null) {
+    return 1;
+  }
+  return a.id.compareTo(b.id);
+}

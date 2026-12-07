@@ -33,6 +33,22 @@ class TaskLocalDataSource {
     return query.watch();
   }
 
+  /// Rows with `startUtcMs <= completedAtUtcMs < endUtcMs` whose status is
+  /// done or archived.
+  Stream<List<Task>> watchTasksCompletedBetween(int startUtcMs, int endUtcMs) {
+    final query = _db.select(_db.tasks)
+      ..where(
+        (t) =>
+            t.status.isIn([
+              storage.TaskStatus.done,
+              storage.TaskStatus.archived,
+            ]) &
+            t.completedAtUtcMs.isBiggerOrEqualValue(startUtcMs) &
+            t.completedAtUtcMs.isSmallerThanValue(endUtcMs),
+      );
+    return query.watch();
+  }
+
   Future<Task?> findTask(String id) =>
       (_db.select(_db.tasks)..where((t) => t.id.equals(id))).getSingleOrNull();
 

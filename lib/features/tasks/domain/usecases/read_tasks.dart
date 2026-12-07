@@ -24,6 +24,18 @@ class WatchTasksForDate {
       _repository.watchTasksForDate(LocalDayRange.of(date));
 }
 
+/// Watches tasks completed during the local week that starts on
+/// [weekStart] (requirement 5.1). Tasks completed before completion times
+/// were recorded are not counted in any week.
+class WatchCompletedTasks {
+  const WatchCompletedTasks(this._repository);
+
+  final TaskRepository _repository;
+
+  Stream<List<Task>> call(DateTime weekStart) =>
+      _repository.watchTasksCompletedIn(LocalDayRange.week(weekStart));
+}
+
 /// Loads one task. Throws `NotFoundFailure` if it does not exist.
 class GetTask {
   const GetTask(this._repository);

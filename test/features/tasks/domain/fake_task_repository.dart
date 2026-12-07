@@ -44,6 +44,20 @@ class FakeTaskRepository implements TaskRepository {
   );
 
   @override
+  Stream<List<Task>> watchTasksCompletedIn(LocalDayRange range) => _watch(
+    () =>
+        tasks.values
+            .where(
+              (t) =>
+                  (t.status == TaskStatus.done || t.isArchived) &&
+                  t.completedAt != null &&
+                  range.contains(t.completedAt!),
+            )
+            .toList()
+          ..sort(compareTasksByCompletion),
+  );
+
+  @override
   Future<Task> getTask(String id) async {
     final task = tasks[id];
     if (task == null) throw const NotFoundFailure('Task not found.');

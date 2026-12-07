@@ -44,7 +44,8 @@ class _FailingDataSource implements TaskLocalDataSource {
   @override
   dynamic noSuchMethod(Invocation invocation) {
     if (invocation.memberName == #watchTasks ||
-        invocation.memberName == #watchTasksDueBetween) {
+        invocation.memberName == #watchTasksDueBetween ||
+        invocation.memberName == #watchTasksCompletedBetween) {
       return Stream<List<db.Task>>.error(error);
     }
     return Future<Never>.error(error);

@@ -43,6 +43,22 @@ class TaskRepositoryImpl implements TaskRepository {
       );
 
   @override
+  Stream<List<Task>> watchTasksCompletedIn(LocalDayRange range) =>
+      guardDatabaseStream(
+        _dataSource
+            .watchTasksCompletedBetween(
+              TaskMapper.instantToStorage(range.startUtc),
+              TaskMapper.instantToStorage(range.endUtc),
+            )
+            .map(
+              (rows) =>
+                  rows.map(TaskMapper.fromRow).toList()
+                    ..sort(compareTasksByCompletion),
+            ),
+        message: 'Could not load tasks.',
+      );
+
+  @override
   Future<Task> getTask(String id) => guardDatabase(() async {
     final row = await _dataSource.findTask(id);
     if (row == null) throw _notFound;

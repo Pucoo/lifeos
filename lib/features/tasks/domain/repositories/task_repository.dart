@@ -35,6 +35,11 @@ abstract interface class TaskRepository {
   /// Non-archived tasks due within [day], in default order.
   Stream<List<Task>> watchTasksForDate(LocalDayRange day);
 
+  /// Tasks whose completion time is inside [range], in completion order
+  /// (design.md section 6.3): status done, or archived with a completion
+  /// time. Tasks with no completion time are never returned.
+  Stream<List<Task>> watchTasksCompletedIn(LocalDayRange range);
+
   /// Throws `NotFoundFailure` if there is no task with [id].
   Future<Task> getTask(String id);
 

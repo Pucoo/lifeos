@@ -24,6 +24,15 @@ class LocalDayRange {
     return LocalDayRange._(date.toUtc(), nextDate.toUtc());
   }
 
+  /// The seven local days from [weekStart] (a local Monday) up to, but not
+  /// including, the next Monday. Built from calendar fields, so a week with
+  /// a daylight-saving change is 167 or 169 hours long.
+  factory LocalDayRange.week(DateTime weekStart) {
+    final date = localDateOnly(weekStart);
+    final nextWeek = DateTime(date.year, date.month, date.day + 7);
+    return LocalDayRange._(date.toUtc(), nextWeek.toUtc());
+  }
+
   /// UTC instant of local midnight at the start of the day (inclusive).
   final DateTime startUtc;
 

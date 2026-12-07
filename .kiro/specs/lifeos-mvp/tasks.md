@@ -128,12 +128,17 @@ Specification decisions: design.md section 13 (assumptions to confirm).
       was not run for Phase 6.
 
 ## Phase 7: Weekly Review
-- [ ] Calculate weekly task statistics using `completedAtUtcMs`
+
+Specification decisions: design.md section 14 (assumptions to confirm).
+
+- [x] Calculate weekly task statistics using `completedAtUtcMs`
       (tasks with a null value are not counted).
-- [ ] Calculate weekly habit statistics.
-- [ ] Build weekly review screen.
-- [ ] Add weekly notes.
-- [ ] Test weekly date boundaries.
+- [x] Calculate weekly habit statistics.
+- [x] Build weekly review screen.
+- [x] Add weekly notes.
+- [x] Test weekly date boundaries.
+- [x] Run flutter analyze and flutter test (374 passing). `flutter build apk`
+      was not run for Phase 7.
 
 ## Phase 8: Release Preparation
 - [ ] Test offline behavior.

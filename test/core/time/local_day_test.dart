@@ -100,4 +100,47 @@ void main() {
       expect(parseLocalDate('2026-03-05 '), isNull);
     });
   });
+
+  group('LocalDayRange.week', () {
+    test('runs from Monday midnight to the next Monday midnight', () {
+      final range = LocalDayRange.week(DateTime(2026, 3, 9, 14));
+      expect(range.startUtc, DateTime(2026, 3, 9).toUtc());
+      expect(range.endUtc, DateTime(2026, 3, 16).toUtc());
+    });
+
+    test('includes the start and excludes the end', () {
+      final range = LocalDayRange.week(DateTime(2026, 3, 9));
+      expect(range.contains(DateTime(2026, 3, 9)), isTrue);
+      expect(range.contains(DateTime(2026, 3, 15, 23, 59, 59, 999)), isTrue);
+      expect(range.contains(DateTime(2026, 3, 8, 23, 59, 59, 999)), isFalse);
+      expect(range.contains(DateTime(2026, 3, 16)), isFalse);
+    });
+
+    test('is built from calendar fields for weeks with a clock change', () {
+      // Weeks around the US (8 March) and EU (29 March) clock changes.
+      for (final monday in [
+        DateTime(2026, 3, 2),
+        DateTime(2026, 3, 23),
+        DateTime(2026, 10, 26),
+        DateTime(2026, 10, 26),
+        DateTime(2026, 11, 2),
+      ]) {
+        final range = LocalDayRange.week(monday);
+        expect(range.startUtc, monday.toUtc());
+        expect(
+          range.endUtc,
+          DateTime(monday.year, monday.month, monday.day + 7).toUtc(),
+        );
+        expect(
+          {
+            167,
+            168,
+            169,
+          }.contains(range.endUtc.difference(range.startUtc).inHours),
+          isTrue,
+          reason: '$monday',
+        );
+      }
+    });
+  });
 }

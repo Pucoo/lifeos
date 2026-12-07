@@ -1,5 +1,6 @@
 // Smoke test: the app shell starts on the Today tab with the bottom
 // navigation for all four MVP sections.
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'features/tasks/domain/fake_task_repository.dart';
@@ -27,6 +28,7 @@ void main() {
     await tester.tap(find.text('Review'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Weekly review coming soon.'), findsOneWidget);
+    expect(find.widgetWithText(AppBar, 'Review'), findsOneWidget);
+    expect(find.text('Notes'), findsOneWidget);
   });
 }
