@@ -148,14 +148,21 @@ Specification decisions: design.md section 14 (assumptions to confirm).
 - [x] Run flutter analyze and flutter test (382 passing).
 
 ## Phase 8: Release Preparation
-- [ ] Test offline behavior.
-- [ ] Test app restart persistence.
-- [ ] Test database migration.
-- [ ] Test Android screen sizes.
-- [ ] Review accessibility.
-- [ ] Run flutter analyze.
-- [ ] Run flutter test.
-- [ ] Configure release signing (the release build currently uses the debug
-      key) and decide on `sqlite3_flutter_libs` (pinned to an end-of-life
-      version `0.6.0+eol`).
-- [ ] Build Android release.
+- [x] Test offline behavior (`test/release/offline_test.dart`: no INTERNET
+      permission, no networking package).
+- [x] Test app restart persistence
+      (`test/release/restart_persistence_test.dart`).
+- [x] Test database migration (`test/core/database/migration_test.dart`,
+      v1 to v2, already existed).
+- [x] Test Android screen sizes (`test/release/screen_size_test.dart`, empty
+      data only; fixed Today header overflow at 2x text).
+- [x] Review accessibility (`test/release/accessibility_test.dart`,
+      automated guidelines only; no manual TalkBack review).
+- [x] Run flutter analyze (no errors; remaining infos are the
+      `material.dart` deprecation).
+- [x] Run flutter test (451 passing).
+- [~] Configure release signing: `build.gradle.kts` reads
+      `android/key.properties`; without it the release is unsigned. The
+      keystore itself is still to be created by the user.
+- [x] Remove `sqlite3_flutter_libs` (no-op since sqlite3 3.x).
+- [x] Build Android release (run by the user).

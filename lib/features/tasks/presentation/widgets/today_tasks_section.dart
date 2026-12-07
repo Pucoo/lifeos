@@ -23,13 +23,13 @@ class TodayTasksSection extends ConsumerWidget {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
-            child: Row(
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Expanded(
-                  child: Text(
-                    "Today's tasks",
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
+                Text(
+                  "Today's tasks",
+                  style: Theme.of(context).textTheme.titleMedium,
                 ),
                 TextButton(
                   onPressed: () => context.push(AppRoutes.tasks),
