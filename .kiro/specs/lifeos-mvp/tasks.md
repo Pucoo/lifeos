@@ -85,6 +85,8 @@ Specification decisions: design.md sections 3, 4, 5.1, 6, 7, 9, 10.
       flutter build apk.
 
 ## Phase 4: Schedule Module
+
+Specification decisions: design.md section 11 (assumptions to confirm).
 - [ ] Create ScheduleEntry entity.
 - [ ] Implement recurring schedule queries.
 - [ ] Implement one-time schedule queries.
@@ -94,6 +96,8 @@ Specification decisions: design.md sections 3, 4, 5.1, 6, 7, 9, 10.
 - [ ] Write schedule tests.
 
 ## Phase 5: Habit Module
+
+Specification decisions: design.md section 12 (assumptions to confirm).
 - [ ] Create Habit entity.
 - [ ] Implement habit scheduling.
 - [ ] Implement habit logs.
@@ -127,4 +131,7 @@ Specification decisions: design.md sections 3, 4, 5.1, 6, 7, 9, 10.
 - [ ] Review accessibility.
 - [ ] Run flutter analyze.
 - [ ] Run flutter test.
+- [ ] Configure release signing (the release build currently uses the debug
+      key) and decide on `sqlite3_flutter_libs` (pinned to an end-of-life
+      version `0.6.0+eol`).
 - [ ] Build Android release.

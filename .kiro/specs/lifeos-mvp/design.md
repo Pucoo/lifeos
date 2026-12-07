@@ -409,3 +409,103 @@ Migration tests (schema 1 to 2):
 
 Repository tests use `NativeDatabase.memory()`. Widget tests override the
 repository or database providers.
+
+## 11. Schedule Module (Phase 4)
+
+Decisions marked "assumption" are to be confirmed. None of them needs a
+schema change: schema stays at version 2 and `ScheduleEntries` is used as
+declared in `core/database/tables.dart`.
+
+### 11.1 Domain entity
+
+`ScheduleEntry` is an immutable entity with: id, title, description
+(nullable), kind, weekday (ISO 1-7, recurring only), date (local calendar
+date, one-time only), startMinuteOfDay, endMinuteOfDay, isActive,
+createdAt, updatedAt. It has no Flutter or Drift imports.
+
+`kind` is a domain enum (`recurring`, `oneTime`). The data layer maps it to
+the `isRecurring` column.
+
+### 11.2 Normalization and validation
+
+Failures are `ValidationFailure`, thrown by use cases before the database
+is touched.
+
+- Title: trim, reject if empty or longer than 200 characters.
+- Description: trim, empty becomes null.
+- Recurring entry: `weekday` is required (1-7) and `date` must be null.
+- One-time entry: `date` is required and `weekday` must be null.
+- Start and end: both are minutes of day in 0-1439.
+- End must be later than start (requirement 3.5). Equal times are rejected.
+- Assumption: an event cannot cross midnight. A late event is entered as
+  ending at 23:59 at the latest, or split in two entries.
+- Assumption: a recurring entry has no start or end date. It applies every
+  week until it is deactivated.
+- Assumption: overlapping events are allowed. The app does not block them.
+- Stored one-time dates use the `yyyy-MM-dd` format of the local day,
+  produced by one helper in `lib/core/time/`. Display formatting is a
+  presentation concern.
+
+### 11.3 Queries and ordering
+
+- `watchScheduleForDate(date)`: active recurring entries whose weekday
+  equals `date.weekday`, plus active one-time entries whose date equals
+  `date`.
+- `watchWeeklySchedule()`: active recurring entries grouped by weekday, plus
+  the active one-time entries of the displayed week.
+- Inactive entries never appear in either query. Deactivating is the only
+  removal operation and never deletes a row.
+- Order: `startMinuteOfDay` ascending, then `endMinuteOfDay`, then
+  `title` (case-insensitive), then `id`. This makes the order stable.
+- Weekday is derived from the local calendar date with `DateTime.weekday`,
+  which already uses Monday = 1 and Sunday = 7.
+
+### 11.4 Use cases and routes
+
+Use cases (`features/schedule/domain/usecases/`): CreateScheduleEntry,
+UpdateScheduleEntry, DeactivateScheduleEntry, WatchScheduleForDate,
+WatchWeeklySchedule. Rules live in the use cases, as for tasks. The
+repository only stores and loads data.
+
+- Editing an inactive entry is rejected with `ValidationFailure`.
+  Reactivation is not part of the MVP (assumption).
+- Updating or deactivating an unknown id throws `NotFoundFailure`.
+- `updatedAtUtcMs` is set from the injected clock on every write.
+
+Routes: the Schedule tab shows the weekly screen. The form uses full-screen
+routes outside the tab shell: `/schedule/new` and `/schedule/:id/edit`
+(constants in `AppRoutes`). The tab count stays at four.
+
+### 11.5 Tests
+
+Validation (every rule above, including equal and reversed times and
+the weekday/date exclusion), recurring filtering for each weekday, one-time
+filtering, inactive exclusion, ordering ties, repository tests with an
+in-memory database, and widget tests for loading, error, empty and success
+states.
+
+## 12. Habit Module (Phase 5)
+
+Same conventions as section 11. No schema change is expected.
+
+- Habit: name (trim, 1-200 characters, required), description (trim, empty
+  becomes null), isActive, scheduled weekdays (a set of ISO weekdays).
+- A habit needs at least one scheduled weekday. Selecting none is a
+  `ValidationFailure` (assumption).
+- Habit names are not required to be unique (assumption).
+- Changing the weekdays of a habit does not rewrite existing logs.
+- A log has status `completed` or `skipped` for a local date. The
+  `(habitId, localDate)` pair is unique. Logging an existing pair updates
+  that log instead of adding a second one, so duplicates are impossible
+  (requirement 4.4).
+- A log is allowed only for today or a past date. Future dates are rejected
+  (assumption). Logging a date that is not a scheduled weekday of the habit
+  is rejected (assumption).
+- Deactivating a habit keeps its history. Inactive habits are not shown as
+  scheduled.
+- Weekly completion for a week is
+  `completed logs / scheduled occurrences` for the habit's scheduled days
+  in that week, up to and including today. A `skipped` log counts as an
+  occurrence that is not completed. The ratio is undefined (shown as "no
+  data") when there are no occurrences. Streaks are not part of the MVP,
+  in line with "sustainable habits over productivity pressure".
