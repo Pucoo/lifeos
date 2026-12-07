@@ -24,9 +24,9 @@ void main() {
   ) async {
     await pumpTaskApp(tester, FakeTaskRepository());
 
-    await tester.tap(find.text('Habits'));
+    await tester.tap(find.text('Review'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Habit tracking coming soon.'), findsOneWidget);
+    expect(find.text('Weekly review coming soon.'), findsOneWidget);
   });
 }

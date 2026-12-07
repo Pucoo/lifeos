@@ -101,14 +101,17 @@ Specification decisions: design.md section 11 (assumptions to confirm).
 ## Phase 5: Habit Module
 
 Specification decisions: design.md section 12 (assumptions to confirm).
-- [ ] Create Habit entity.
-- [ ] Implement habit scheduling.
-- [ ] Implement habit logs.
-- [ ] Build habit list screen.
-- [ ] Build habit form.
-- [ ] Add completion and skip actions.
-- [ ] Calculate weekly completion.
-- [ ] Write habit tests.
+
+- [x] Create Habit entity.
+- [x] Implement habit scheduling.
+- [x] Implement habit logs.
+- [x] Build habit list screen.
+- [x] Build habit form.
+- [x] Add completion and skip actions.
+- [x] Calculate weekly completion.
+- [x] Write habit tests.
+- [x] Run flutter analyze and flutter test (301 passing). `flutter build apk`
+      was not run for Phase 5.
 
 ## Phase 6: Today Dashboard
 - [ ] Combine today's schedule.

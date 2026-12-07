@@ -311,12 +311,15 @@ ScheduleRepository:
 - updateEntry(entry): content fields and updatedAt only
 - deactivateEntry(id, updatedAt)
 
-HabitRepository:
+HabitRepository (details in section 12.4):
 - watchHabits()
+- getHabit(id)
 - createHabit(habit)
 - updateHabit(habit)
-- watchLogs(dateRange)
-- setHabitLog(habitId, date, status)
+- deactivateHabit(id, updatedAt)
+- watchLogs(LocalDateRange)
+- saveLog(log)
+- deleteLog(habitId, date)
 
 ReviewRepository:
 - getReview(weekStart)
@@ -488,26 +491,100 @@ states.
 
 ## 12. Habit Module (Phase 5)
 
-Same conventions as section 11. No schema change is expected.
+Same conventions as section 11. No schema change: `Habits`,
+`HabitScheduleDays` and `HabitLogs` are used as declared. Decisions marked
+"assumption" are to be confirmed.
 
-- Habit: name (trim, 1-200 characters, required), description (trim, empty
-  becomes null), isActive, scheduled weekdays (a set of ISO weekdays).
-- A habit needs at least one scheduled weekday. Selecting none is a
-  `ValidationFailure` (assumption).
+### 12.1 Domain
+
+- `Habit`: id, name, description (nullable), weekdays (a set of ISO
+  weekdays 1-7), isActive, createdAt, updatedAt.
+- `HabitLog`: id, habitId, date (local calendar date), status, loggedAt.
+- `HabitLogStatus` (domain enum): `completed`, `skipped`. The data layer maps
+  it to the stored strings.
+- `HabitInput` (name, description, weekdays) is normalized like task and
+  schedule input: name trimmed, 1-200 characters; description trimmed, empty
+  becomes null; weekdays must be a non-empty set of values 1-7.
 - Habit names are not required to be unique (assumption).
-- Changing the weekdays of a habit does not rewrite existing logs.
-- A log has status `completed` or `skipped` for a local date. The
-  `(habitId, localDate)` pair is unique. Logging an existing pair updates
-  that log instead of adding a second one, so duplicates are impossible
-  (requirement 4.4).
-- A log is allowed only for today or a past date. Future dates are rejected
-  (assumption). Logging a date that is not a scheduled weekday of the habit
-  is rejected (assumption).
-- Deactivating a habit keeps its history. Inactive habits are not shown as
-  scheduled.
-- Weekly completion for a week is
-  `completed logs / scheduled occurrences` for the habit's scheduled days
-  in that week, up to and including today. A `skipped` log counts as an
-  occurrence that is not completed. The ratio is undefined (shown as "no
-  data") when there are no occurrences. Streaks are not part of the MVP,
-  in line with "sustainable habits over productivity pressure".
+
+### 12.2 Logging rules (use cases)
+
+- `SetHabitLog(habitId, date, status)` upserts the log for that habit and
+  local date. The `(habitId, localDate)` pair is unique, so a second call
+  for the same day changes the existing log and never adds another one
+  (requirement 4.4). Rejected with `ValidationFailure` when:
+  - the habit is inactive (removed);
+  - the date is after today (assumption: no logging in the future);
+  - the habit is not scheduled on the weekday of that date (assumption);
+  - the date is before the local date the habit was created (assumption:
+    tracking starts on the creation day, so a new habit is not shown as
+    missed for earlier days).
+- `ClearHabitLog(habitId, date)` deletes that log (the user undoing a
+  mistake). It does nothing when no log exists. Inactive habits are rejected.
+- Unknown habit ids throw `NotFoundFailure`.
+- `updateHabit` replaces the scheduled weekdays. Existing logs are never
+  rewritten or deleted, even for days that are no longer scheduled.
+- Deactivating keeps the habit, its weekdays and its logs. Inactive habits
+  are not listed. Editing an inactive habit is rejected. Reactivation is not
+  part of the MVP.
+
+### 12.3 Weekly completion
+
+For a habit and a week (Monday to Sunday), the counted days are the days
+from the later of the week start and the habit's creation date, up to and
+including today, on which the habit is scheduled. For those days:
+
+- `scheduled` is the number of counted days.
+- `completed` and `skipped` are the numbers of counted days whose log has
+  that status. Logs on days that are not counted are ignored.
+- The ratio is `completed / scheduled`, and is absent ("no data") when
+  `scheduled` is 0. A skipped day counts as scheduled and not completed.
+- Streaks are not part of the MVP.
+
+The calculation is one pure domain function, so the dashboard (Phase 6) and
+the weekly review (Phase 7) reuse it.
+
+### 12.4 Repository
+
+`HabitRepository` (domain) only stores and loads data:
+- `watchHabits()`: active habits with their weekdays, ordered by name
+  (case-insensitive), then id.
+- `getHabit(id)`: active or not.
+- `createHabit(habit)` and `updateHabit(habit)`: write the habit and its
+  weekday rows in one transaction. `updateHabit` writes content fields,
+  `updatedAt` and the weekday rows, never `isActive`.
+- `deactivateHabit(id, updatedAt)`.
+- `watchLogs(LocalDateRange)`: logs with a date inside the inclusive range.
+- `saveLog(log)`: inserts, or updates the existing log of the same habit and
+  date (keeping its id), in one transaction.
+- `deleteLog(habitId, date)`.
+
+`LocalDateRange` (first and last local date, inclusive) lives in
+`lib/core/time/` because the weekly review uses it too.
+The habit data layer generates ids for weekday rows (UUID v4) through an
+injected generator.
+
+### 12.5 Screens and routes
+
+- Habits tab (`/habits`): active habits with their weekdays, this week's
+  completion text, and for a habit scheduled today a checkbox (completes, or
+  clears when already completed) and a menu (skip, clear, edit, remove).
+  Empty, loading and error states. "New habit" button.
+- `/habits/new`, `/habits/:id` (detail and history), `/habits/:id/edit`:
+  full-screen routes outside the tab shell. The path `/habits/new` is
+  declared before `/habits/:id`.
+- Detail: week navigation like the schedule screen, the week's completion
+  text, and the habit's scheduled days of that week with their status. A day
+  that can be logged offers completed, skipped and clear. Future days and
+  days before creation are shown without actions (requirement 4.5).
+- Form: name, description and weekday chips. All seven weekdays are selected
+  by default. Saving with none selected shows an inline error.
+
+### 12.6 Tests
+
+Input validation, completion calculation (creation day floor, future days,
+skipped, no scheduled days, ignored logs), each logging rule, upsert without
+duplicates, clear, weekday replacement keeping logs, deactivate, ordering,
+foreign-key behavior, repository tests with an in-memory database, and
+widget tests for loading, error, empty and success states of the list,
+detail and form.
