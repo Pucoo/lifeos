@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import '../features/dashboard/presentation/screens/today_screen.dart';
 import '../features/habits/presentation/screens/habits_screen.dart';
 import '../features/review/presentation/screens/review_screen.dart';
+import '../features/schedule/presentation/screens/schedule_form_screen.dart';
 import '../features/schedule/presentation/screens/schedule_screen.dart';
 import '../features/tasks/presentation/screens/task_form_screen.dart';
 import '../features/tasks/presentation/screens/task_list_screen.dart';
@@ -20,6 +21,11 @@ class AppRoutes {
   static const tasks = '/tasks';
   static const newTask = '/tasks/new';
   static String editTask(String id) => '/tasks/${Uri.encodeComponent(id)}/edit';
+
+  // Full-screen schedule routes, outside the tab shell.
+  static const newSchedule = '/schedule/new';
+  static String editSchedule(String id) =>
+      '/schedule/${Uri.encodeComponent(id)}/edit';
 }
 
 final GoRouter appRouter = GoRouter(
@@ -66,6 +72,15 @@ final GoRouter appRouter = GoRouter(
     ),
     // Declared outside the shell, so the bottom navigation is hidden and
     // the system back button returns to the screen that pushed them.
+    GoRoute(
+      path: AppRoutes.newSchedule,
+      builder: (context, state) => const ScheduleFormScreen(),
+    ),
+    GoRoute(
+      path: '/schedule/:id/edit',
+      builder: (context, state) =>
+          ScheduleFormScreen(entryId: state.pathParameters['id']!),
+    ),
     GoRoute(
       path: AppRoutes.tasks,
       builder: (context, state) => const TaskListScreen(),

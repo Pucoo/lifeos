@@ -87,13 +87,16 @@ Specification decisions: design.md sections 3, 4, 5.1, 6, 7, 9, 10.
 ## Phase 4: Schedule Module
 
 Specification decisions: design.md section 11 (assumptions to confirm).
-- [ ] Create ScheduleEntry entity.
-- [ ] Implement recurring schedule queries.
-- [ ] Implement one-time schedule queries.
-- [ ] Build weekly schedule screen.
-- [ ] Build schedule form.
-- [ ] Add time validation.
-- [ ] Write schedule tests.
+
+- [x] Create ScheduleEntry entity.
+- [x] Implement recurring schedule queries.
+- [x] Implement one-time schedule queries.
+- [x] Build weekly schedule screen.
+- [x] Build schedule form.
+- [x] Add time validation.
+- [x] Write schedule tests.
+- [x] Run flutter analyze and flutter test (197 passing). `flutter build apk`
+      was not run for Phase 4.
 
 ## Phase 5: Habit Module
 

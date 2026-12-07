@@ -305,10 +305,11 @@ and `LocalDayRange` / `localDateOnly` (section 5.1).
 
 ScheduleRepository:
 - watchScheduleForDate(date)
-- watchWeeklySchedule()
+- watchWeeklySchedule(weekStart): `weekStart` is the local Monday
+- getEntry(id)
 - createEntry(entry)
-- updateEntry(entry)
-- deactivateEntry(id)
+- updateEntry(entry): content fields and updatedAt only
+- deactivateEntry(id, updatedAt)
 
 HabitRepository:
 - watchHabits()
@@ -451,8 +452,9 @@ is touched.
 - `watchScheduleForDate(date)`: active recurring entries whose weekday
   equals `date.weekday`, plus active one-time entries whose date equals
   `date`.
-- `watchWeeklySchedule()`: active recurring entries grouped by weekday, plus
-  the active one-time entries of the displayed week.
+- `watchWeeklySchedule(weekStart)`: active recurring entries plus the active
+  one-time entries dated from `weekStart` (a local Monday) to the following
+  Sunday. Grouping by day is done with `entriesForDay`.
 - Inactive entries never appear in either query. Deactivating is the only
   removal operation and never deletes a row.
 - Order: `startMinuteOfDay` ascending, then `endMinuteOfDay`, then

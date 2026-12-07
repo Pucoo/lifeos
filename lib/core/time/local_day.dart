@@ -47,3 +47,44 @@ class LocalDayRange {
   @override
   String toString() => 'LocalDayRange($startUtc, $endUtc)';
 }
+
+/// The local calendar date [days] after [date] (or before, if negative),
+/// built from calendar fields so daylight-saving days stay correct.
+DateTime addLocalDays(DateTime date, int days) {
+  final local = localDateOnly(date);
+  return DateTime(local.year, local.month, local.day + days);
+}
+
+/// The Monday (ISO weekday 1) of the local week that contains [value], at
+/// local midnight.
+DateTime localWeekStart(DateTime value) {
+  final date = localDateOnly(value);
+  return addLocalDays(date, 1 - date.weekday);
+}
+
+/// Formats the local calendar date of [value] as `yyyy-MM-dd`, the storage
+/// format for local dates (design.md section 5).
+String formatLocalDate(DateTime value) {
+  final date = localDateOnly(value);
+  final year = date.year.toString().padLeft(4, '0');
+  final month = date.month.toString().padLeft(2, '0');
+  final day = date.day.toString().padLeft(2, '0');
+  return '$year-$month-$day';
+}
+
+final _localDatePattern = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$');
+
+/// Parses a `yyyy-MM-dd` local date to local midnight. Returns null when
+/// [text] is not a valid calendar date (for example `2026-02-30`).
+DateTime? parseLocalDate(String text) {
+  final match = _localDatePattern.firstMatch(text);
+  if (match == null) return null;
+  final year = int.parse(match.group(1)!);
+  final month = int.parse(match.group(2)!);
+  final day = int.parse(match.group(3)!);
+  final date = DateTime(year, month, day);
+  if (date.year != year || date.month != month || date.day != day) {
+    return null;
+  }
+  return date;
+}

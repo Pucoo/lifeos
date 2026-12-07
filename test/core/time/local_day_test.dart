@@ -52,4 +52,52 @@ void main() {
       day = DateTime(day.year, day.month, day.day + 1);
     }
   });
+
+  group('addLocalDays', () {
+    test('moves by calendar days across a month end', () {
+      expect(addLocalDays(DateTime(2026, 1, 31, 15), 1), DateTime(2026, 2, 1));
+      expect(addLocalDays(DateTime(2026, 3, 1), -1), DateTime(2026, 2, 28));
+    });
+  });
+
+  group('localWeekStart', () {
+    test('returns the Monday of the week for every weekday', () {
+      // Monday 9 March 2026 to Sunday 15 March 2026.
+      for (var day = 9; day <= 15; day++) {
+        expect(
+          localWeekStart(DateTime(2026, 3, day, 18)),
+          DateTime(2026, 3, 9),
+          reason: 'day $day',
+        );
+      }
+    });
+
+    test('crosses a month and year boundary', () {
+      // Thursday 1 January 2026.
+      expect(localWeekStart(DateTime(2026, 1, 1)), DateTime(2025, 12, 29));
+    });
+  });
+
+  group('formatLocalDate and parseLocalDate', () {
+    test('format pads month and day', () {
+      expect(formatLocalDate(DateTime(2026, 3, 5, 22)), '2026-03-05');
+    });
+
+    test('parse reads a valid date at local midnight', () {
+      expect(parseLocalDate('2026-03-05'), DateTime(2026, 3, 5));
+    });
+
+    test('parse round-trips with format', () {
+      final date = DateTime(2028, 2, 29);
+      expect(parseLocalDate(formatLocalDate(date)), date);
+    });
+
+    test('parse rejects invalid text and impossible dates', () {
+      expect(parseLocalDate(''), isNull);
+      expect(parseLocalDate('2026-3-5'), isNull);
+      expect(parseLocalDate('2026-02-30'), isNull);
+      expect(parseLocalDate('2026-13-01'), isNull);
+      expect(parseLocalDate('2026-03-05 '), isNull);
+    });
+  });
 }
