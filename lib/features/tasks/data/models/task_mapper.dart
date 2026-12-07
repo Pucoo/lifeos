@@ -34,14 +34,20 @@ abstract final class TaskMapper {
     for (final entry in _statusToStorage.entries) {
       if (entry.value == value) return entry.key;
     }
-    throw const DatabaseFailure('A saved task has an unknown status.');
+    throw const DatabaseFailure(
+      'A saved task has an unknown status.',
+      code: 'task.storedStatusInvalid',
+    );
   }
 
   static TaskPriority priorityFromStorage(String value) {
     for (final entry in _priorityToStorage.entries) {
       if (entry.value == value) return entry.key;
     }
-    throw const DatabaseFailure('A saved task has an unknown priority.');
+    throw const DatabaseFailure(
+      'A saved task has an unknown priority.',
+      code: 'task.storedPriorityInvalid',
+    );
   }
 
   /// A due date is stored as the UTC milliseconds of its local midnight

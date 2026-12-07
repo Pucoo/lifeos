@@ -18,12 +18,15 @@ class ReviewRepositoryImpl implements ReviewRepository {
         .watchByWeek(formatLocalDate(weekStart))
         .map((row) => row == null ? null : ReviewMapper.fromRow(row)),
     message: 'Could not load the weekly review.',
+    code: 'review.weeklyLoadFailed',
   );
 
   @override
   Future<void> saveReview(WeeklyReview review) => guardDatabase(
     () => _dataSource.save(ReviewMapper.toCompanion(review)),
     message: 'Could not save the notes.',
+    code: 'review.weeklySaveFailed',
     duplicateMessage: 'A review with this id already exists.',
+    duplicateCode: 'review.duplicateId',
   );
 }

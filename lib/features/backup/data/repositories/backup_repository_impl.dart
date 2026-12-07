@@ -51,11 +51,15 @@ class BackupRepositoryImpl implements BackupRepository {
       await guardDatabase(
         () => _db.customStatement('VACUUM INTO ${_sqlString(temp.path)}'),
         message: 'Could not create the backup.',
+        code: 'backup.createFailed',
       );
       return await _picker.save(fileName, await temp.readAsBytes());
     } on FileSystemException catch (_, stackTrace) {
       Error.throwWithStackTrace(
-        const DatabaseFailure('Could not create the backup.'),
+        const DatabaseFailure(
+          'Could not create the backup.',
+          code: 'backup.createFailed',
+        ),
         stackTrace,
       );
     } finally {
@@ -95,6 +99,8 @@ class BackupRepositoryImpl implements BackupRepository {
         const DatabaseFailure(
           'Could not restore the backup. Your previous data is kept in '
           '$safetyCopyFileName.',
+          code: 'backup.restoreFailed',
+          args: {'fileName': safetyCopyFileName},
         ),
         stackTrace,
       );
@@ -106,7 +112,10 @@ class BackupRepositoryImpl implements BackupRepository {
 /// (schema version 1 to [currentVersion]) and returns its version. Throws
 /// `ValidationFailure` otherwise.
 int checkBackupFile(String path, int currentVersion) {
-  const notLifeOs = ValidationFailure('This file is not a LifeOS backup.');
+  const notLifeOs = ValidationFailure(
+    'This file is not a LifeOS backup.',
+    code: 'backup.notLifeOs',
+  );
   final sqlite.Database db;
   try {
     db = sqlite.sqlite3.open(path, mode: sqlite.OpenMode.readOnly);
@@ -116,7 +125,10 @@ int checkBackupFile(String path, int currentVersion) {
   try {
     final check = db.select('PRAGMA quick_check').first.values.first;
     if (check != 'ok') {
-      throw const ValidationFailure('This backup file is damaged.');
+      throw const ValidationFailure(
+        'This backup file is damaged.',
+        code: 'backup.damaged',
+      );
     }
     final version = db.select('PRAGMA user_version').first.values.first as int;
     final tables = db
@@ -128,6 +140,7 @@ int checkBackupFile(String path, int currentVersion) {
       throw const ValidationFailure(
         'This backup is from a newer version of LifeOS. Update the app '
         'first.',
+        code: 'backup.newerVersion',
       );
     }
     return version;

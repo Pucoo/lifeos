@@ -1,0 +1,18 @@
+{
+  "commonSave": "Save",
+  "commonCancel": "Cancel",
+  "commonDelete": "Delete",
+  "commonEdit": "Edit",
+  "commonRetry": "Retry",
+  "commonClose": "Close",
+  "commonDone": "Done",
+  "commonAdd": "Add",
+  "commonOk": "OK",
+  "commonUndo": "Undo",
+  "commonLoading": "Loading…",
+  "commonSomethingWentWrong": "Something went wrong.",
+  "languageTitle": "Language",
+  "languageSystem": "System",
+  "languageEnglish": "English",
+  "languageVietnamese": "Tiếng Việt"
+}

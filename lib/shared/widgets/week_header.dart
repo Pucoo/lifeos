@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/time/local_day.dart';
+import '../../l10n/l10n.dart';
 import '../../shared/theme/app_spacing.dart';
 
 /// Previous/next week buttons around the week's date range, with a
@@ -32,7 +33,7 @@ class WeekHeader extends StatelessWidget {
       child: Row(
         children: [
           IconButton(
-            tooltip: 'Previous week',
+            tooltip: context.l10n.sharedPreviousWeek,
             onPressed: onPrevious,
             icon: const Icon(Icons.chevron_left),
           ),
@@ -44,9 +45,12 @@ class WeekHeader extends StatelessWidget {
             ),
           ),
           if (!isCurrentWeek)
-            TextButton(onPressed: onThisWeek, child: const Text('This week')),
+            TextButton(
+              onPressed: onThisWeek,
+              child: Text(context.l10n.sharedThisWeek),
+            ),
           IconButton(
-            tooltip: 'Next week',
+            tooltip: context.l10n.sharedNextWeek,
             onPressed: onNext,
             icon: const Icon(Icons.chevron_right),
           ),

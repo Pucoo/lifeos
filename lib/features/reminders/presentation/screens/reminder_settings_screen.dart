@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../l10n/failure_text.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../../shared/theme/app_spacing.dart';
 import '../../../../shared/widgets/state_views.dart';
 import '../../../settings/domain/entities/app_settings.dart';
@@ -17,7 +19,7 @@ class ReminderSettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Reminders')),
+      appBar: AppBar(title: Text(context.l10n.remindersTitle)),
       body: settings.when(
         loading: () => const LoadingView(),
         error: (error, _) => ErrorView(
@@ -50,7 +52,9 @@ class _ReminderList extends ConsumerWidget {
     if (failure != null && context.mounted) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(failure.message)));
+        ..showSnackBar(
+          SnackBar(content: Text(context.failureMessage(failure))),
+        );
     }
   }
 
@@ -73,7 +77,9 @@ class _ReminderList extends ConsumerWidget {
     final current = minute;
     return ListTile(
       title: Text(title),
-      subtitle: Text(current == null ? 'Off' : _time(context, current)),
+      subtitle: Text(
+        current == null ? context.l10n.remindersOff : _time(context, current),
+      ),
       onTap: current == null
           ? null
           : () async {
@@ -131,11 +137,11 @@ class _ReminderList extends ConsumerWidget {
       padding: const EdgeInsets.only(bottom: AppSpacing.l),
       children: [
         const _NotificationStatus(),
-        header('Reviews'),
+        header(context.l10n.remindersSectionReviews),
         _reviewReminder(
           context,
           ref,
-          title: 'Daily wrap-up',
+          title: context.l10n.remindersWrapUpTitle,
           minute: settings.wrapUpReminderMinute,
           defaultMinute: AppSettings.defaultWrapUpMinute,
           apply: (s, m) => s.copyWith(wrapUpReminderMinute: m),
@@ -143,7 +149,9 @@ class _ReminderList extends ConsumerWidget {
         _reviewReminder(
           context,
           ref,
-          title: 'Rolling review (every ${settings.rollingReviewDays} days)',
+          title: context.l10n.remindersRollingReviewTitle(
+            settings.rollingReviewDays,
+          ),
           minute: settings.rollingReviewReminderMinute,
           defaultMinute: AppSettings.defaultRollingReviewMinute,
           apply: (s, m) => s.copyWith(rollingReviewReminderMinute: m),
@@ -151,30 +159,30 @@ class _ReminderList extends ConsumerWidget {
         _reviewReminder(
           context,
           ref,
-          title: 'Weekly review (Sundays)',
+          title: context.l10n.remindersWeeklyReviewTitle,
           minute: settings.weeklyReviewReminderMinute,
           defaultMinute: AppSettings.defaultWeeklyReviewMinute,
           apply: (s, m) => s.copyWith(weeklyReviewReminderMinute: m),
         ),
-        header('Quiet hours'),
+        header(context.l10n.remindersSectionQuietHours),
         ListTile(
-          title: const Text('Starts'),
+          title: Text(context.l10n.remindersQuietStarts),
           trailing: Text(_time(context, settings.quietHoursStartMinute)),
           onTap: () => _pickQuiet(context, ref, start: true),
         ),
         ListTile(
-          title: const Text('Ends'),
+          title: Text(context.l10n.remindersQuietEnds),
           trailing: Text(_time(context, settings.quietHoursEndMinute)),
           onTap: () => _pickQuiet(context, ref, start: false),
         ),
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: AppSpacing.m),
-          child: Text('No reminders are shown in this time.'),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.m),
+          child: Text(context.l10n.remindersQuietNote),
         ),
-        header('Privacy'),
+        header(context.l10n.remindersSectionPrivacy),
         SwitchListTile(
-          title: const Text('Hide event names in notifications'),
-          subtitle: const Text('Show "LifeOS reminder" instead.'),
+          title: Text(context.l10n.remindersHideNamesTitle),
+          subtitle: Text(context.l10n.remindersHideNamesSubtitle),
           value: settings.hideNotificationText,
           onChanged: (hide) => _change(
             context,
@@ -182,12 +190,9 @@ class _ReminderList extends ConsumerWidget {
             (s) => s.copyWith(hideNotificationText: hide),
           ),
         ),
-        const Padding(
-          padding: EdgeInsets.all(AppSpacing.m),
-          child: Text(
-            'Event reminders are set on each event in the Schedule. '
-            'Reminders may arrive a few minutes late to save battery.',
-          ),
+        Padding(
+          padding: const EdgeInsets.all(AppSpacing.m),
+          child: Text(context.l10n.remindersEventNote),
         ),
       ],
     );
@@ -203,30 +208,26 @@ class _NotificationStatus extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final allowed = ref.watch(notificationsAllowedProvider);
     return allowed.when(
-      loading: () => const ListTile(title: Text('Checking notifications...')),
-      error: (_, _) => const ListTile(
-        leading: Icon(Icons.notifications_off_outlined),
-        title: Text('Notification status is unknown'),
+      loading: () => ListTile(title: Text(context.l10n.remindersChecking)),
+      error: (_, _) => ListTile(
+        leading: const Icon(Icons.notifications_off_outlined),
+        title: Text(context.l10n.remindersStatusUnknown),
       ),
       data: (allowed) => allowed
-          ? const ListTile(
-              leading: Icon(Icons.notifications_active_outlined),
-              title: Text('Notifications are allowed'),
+          ? ListTile(
+              leading: const Icon(Icons.notifications_active_outlined),
+              title: Text(context.l10n.remindersAllowed),
             )
           : ListTile(
               leading: const Icon(Icons.notifications_off_outlined),
-              title: const Text('Notifications are off'),
-              subtitle: const Text(
-                'Reminders will not show. If Allow does not open a prompt, '
-                'turn them on in the system settings: Apps > LifeOS > '
-                'Notifications.',
-              ),
+              title: Text(context.l10n.remindersNotificationsOff),
+              subtitle: Text(context.l10n.remindersNotificationsOffHelp),
               trailing: TextButton(
                 onPressed: () async {
                   await ref.read(reminderSchedulerProvider).requestPermission();
                   ref.invalidate(notificationsAllowedProvider);
                 },
-                child: const Text('Allow'),
+                child: Text(context.l10n.remindersAllow),
               ),
             ),
     );

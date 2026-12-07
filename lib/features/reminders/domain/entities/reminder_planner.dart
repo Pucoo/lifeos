@@ -2,8 +2,9 @@ import '../../../../core/time/local_day.dart';
 import '../../../schedule/domain/entities/schedule_entry.dart';
 import '../../../settings/domain/entities/app_settings.dart';
 import 'planned_reminder.dart';
+import 'reminder_texts.dart';
 
-/// Title shown instead of the event title when the user hides it.
+/// Title shown instead of the event title when the user hides it (English).
 const hiddenReminderTitle = 'LifeOS reminder';
 
 /// How many upcoming Rolling Review reminders are scheduled at a time. The
@@ -42,12 +43,13 @@ List<PlannedReminder> planReminders({
   required List<ScheduleEntry> entries,
   required AppSettings settings,
   required DateTime now,
+  ReminderTexts texts = ReminderTexts.english,
 }) {
   final plan = <PlannedReminder>[];
   final today = localDateOnly(now);
   final nowMinute = now.hour * 60 + now.minute;
   String titleOf(String title) =>
-      settings.hideNotificationText ? hiddenReminderTitle : title;
+      settings.hideNotificationText ? texts.hiddenTitle : title;
 
   for (final entry in entries) {
     final offset = entry.reminderOffsetMinutes;
@@ -60,8 +62,8 @@ List<PlannedReminder> planReminders({
     }
     if (settings.isQuietAt(minute)) continue;
     final body = offset == 0
-        ? 'Starts now (${_clock(entry.startMinuteOfDay)})'
-        : 'Starts in $offset minutes (${_clock(entry.startMinuteOfDay)})';
+        ? texts.startsNow(_clock(entry.startMinuteOfDay))
+        : texts.startsIn(offset, _clock(entry.startMinuteOfDay));
 
     switch (entry.kind) {
       case ScheduleKind.recurring:
@@ -99,8 +101,8 @@ List<PlannedReminder> planReminders({
     plan.add(
       PlannedReminder(
         id: reminderId('review|wrap-up'),
-        title: 'Daily wrap-up',
-        body: 'A few minutes to close the day, if you like.',
+        title: texts.wrapUpTitle,
+        body: texts.wrapUpBody,
         repeat: ReminderRepeat.daily,
         minuteOfDay: wrapUp,
       ),
@@ -112,8 +114,8 @@ List<PlannedReminder> planReminders({
     plan.add(
       PlannedReminder(
         id: reminderId('review|weekly'),
-        title: 'Weekly review',
-        body: 'Look back at the week and plan the next one.',
+        title: texts.weeklyTitle,
+        body: texts.weeklyBody,
         repeat: ReminderRepeat.weekly,
         minuteOfDay: weekly,
         weekday: DateTime.sunday,
@@ -127,8 +129,8 @@ List<PlannedReminder> planReminders({
       _rollingDates(today, nowMinute, rolling, settings.rollingReviewDays).map(
         (date) => PlannedReminder(
           id: reminderId('review|rolling|${formatLocalDate(date)}'),
-          title: 'Rolling review',
-          body: 'The last ${settings.rollingReviewDays} days at a glance.',
+          title: texts.rollingTitle,
+          body: texts.rollingBody(settings.rollingReviewDays),
           repeat: ReminderRepeat.once,
           minuteOfDay: rolling,
           date: date,

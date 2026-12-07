@@ -1,0 +1,82 @@
+{
+  "scheduleTitle": "Schedule",
+  "scheduleNewEvent": "New event",
+  "scheduleEditEvent": "Edit event",
+  "scheduleEmptyWeekTitle": "No events this week",
+  "scheduleEmptyWeekMessage": "Tap \"New event\" to add one.",
+  "scheduleNoEventsDay": "No events",
+  "scheduleDayHeadingToday": "{day} (today)",
+  "@scheduleDayHeadingToday": {
+    "placeholders": {
+      "day": {"type": "String"}
+    }
+  },
+  "scheduleEventNotFound": "Event not found",
+  "scheduleEventRemovedMessage": "This event was removed from your schedule.",
+  "scheduleRemoveEventTitle": "Remove event?",
+  "scheduleRemoveEventBody": "It will no longer appear in your schedule.",
+  "scheduleRemove": "Remove",
+  "scheduleFieldTitle": "Title",
+  "scheduleFieldDescription": "Description",
+  "scheduleKindWeekly": "Weekly",
+  "scheduleKindOneTime": "One-time",
+  "scheduleRepeatsEvery": "Repeats every",
+  "scheduleStarts": "Starts {time}",
+  "@scheduleStarts": {
+    "placeholders": {
+      "time": {"type": "String"}
+    }
+  },
+  "scheduleEnds": "Ends {time}",
+  "@scheduleEnds": {
+    "placeholders": {
+      "time": {"type": "String"}
+    }
+  },
+  "scheduleReminder": "Reminder",
+  "scheduleReminderOff": "Off",
+  "scheduleReminderAtStart": "At the start",
+  "scheduleReminderMinutesBefore": "{minutes, plural, =1{1 minute before} other{{minutes} minutes before}}",
+  "@scheduleReminderMinutesBefore": {
+    "placeholders": {
+      "minutes": {"type": "int"}
+    }
+  },
+  "scheduleWeeklyEventLabel": "Weekly event",
+  "scheduleOneTimeEventLabel": "One-time event",
+  "scheduleTodaySectionTitle": "Today's schedule",
+  "scheduleViewSchedule": "View Schedule",
+  "scheduleNoEventsToday": "No events today.",
+  "todayTitle": "Today",
+  "todayInboxTooltip": "Inbox",
+  "todaySettingsTooltip": "Settings",
+  "todayNothingElse": "Nothing else on the schedule today",
+  "todayRestOfDay": "The rest of the day is yours.",
+  "todayNowTitle": "Now: {title}",
+  "@todayNowTitle": {
+    "placeholders": {
+      "title": {"type": "String"}
+    }
+  },
+  "todayNextTitle": "Next: {title}",
+  "@todayNextTitle": {
+    "placeholders": {
+      "title": {"type": "String"}
+    }
+  },
+  "todayProgressUnavailable": "Progress is unavailable. {message}",
+  "@todayProgressUnavailable": {
+    "placeholders": {
+      "message": {"type": "String"}
+    }
+  },
+  "todayNothingPlanned": "Nothing planned for today.",
+  "todayProgressCount": "{completed} of {total} done today",
+  "@todayProgressCount": {
+    "placeholders": {
+      "completed": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "todayProgressSemantics": "Progress today"
+}

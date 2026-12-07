@@ -1,0 +1,725 @@
+{
+  "@@locale": "en",
+  "appName": "LifeOS",
+  "commonAdd": "Add",
+  "commonCancel": "Cancel",
+  "commonClose": "Close",
+  "commonDelete": "Delete",
+  "commonDone": "Done",
+  "commonEdit": "Edit",
+  "commonLoading": "Loading…",
+  "commonOk": "OK",
+  "commonRetry": "Retry",
+  "commonSave": "Save",
+  "commonSomethingWentWrong": "Something went wrong.",
+  "commonUndo": "Undo",
+  "languageEnglish": "English",
+  "languageSystem": "System",
+  "languageTitle": "Language",
+  "languageVietnamese": "Tiếng Việt",
+  "backupExportSubtitle": "Save a copy of all your data to a file.",
+  "backupExportTitle": "Export backup",
+  "backupPrivacyNote": "Backups stay where you save them. LifeOS does not upload them anywhere. Keep a recent copy outside the phone.",
+  "backupRestoreConfirm": "Restore",
+  "backupRestoreDialogBody": "Your current data will be replaced by the backup. A copy of the current data is kept on the device first.",
+  "backupRestoreDialogTitle": "Restore this backup?",
+  "backupRestoreSubtitle": "Replace your data with a backup file.",
+  "backupRestoreTitle": "Restore backup",
+  "backupRestored": "Backup restored.",
+  "backupSaved": "Backup saved.",
+  "settingsAppearance": "Appearance",
+  "settingsData": "Data",
+  "settingsDaysCount": "{count, plural, =1{1 day} other{{count} days}}",
+  "@settingsDaysCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsReminders": "Reminders",
+  "settingsRemindersTileSubtitle": "Review reminders, quiet hours, privacy",
+  "settingsRemindersTileTitle": "Reminders and quiet hours",
+  "settingsReviews": "Reviews",
+  "settingsRollingReviewCovers": "Rolling review covers",
+  "settingsThemeDark": "Dark",
+  "settingsThemeLight": "Light",
+  "settingsThemeSystem": "System",
+  "settingsTitle": "Settings",
+  "sharedNextWeek": "Next week",
+  "sharedPreviousWeek": "Previous week",
+  "sharedThisWeek": "This week",
+  "sharedUnexpectedError": "Something went wrong. Please try again.",
+  "shellTabHabits": "Habits",
+  "shellTabReview": "Review",
+  "shellTabSchedule": "Schedule",
+  "shellTabToday": "Today",
+  "failureBackupCreateFailed": "Could not create the backup.",
+  "failureBackupDamaged": "This backup file is damaged.",
+  "failureBackupNewerVersion": "This backup is from a newer version of LifeOS. Update the app first.",
+  "failureBackupNotLifeOs": "This file is not a LifeOS backup.",
+  "failureBackupRestoreFailed": "Could not restore the backup. Your previous data is kept in {fileName}.",
+  "@failureBackupRestoreFailed": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "failureCaptureContentRequired": "Write something to capture.",
+  "failureCaptureContentTooLong": "A capture can be at most {max} characters.",
+  "@failureCaptureContentTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "failureCaptureDeleteFailed": "Could not delete the capture.",
+  "failureCaptureDuplicateId": "A capture with this id already exists.",
+  "failureCaptureInboxLoadFailed": "Could not load the inbox.",
+  "failureCaptureLoadOneFailed": "Could not load the capture.",
+  "failureCaptureNotFound": "This capture no longer exists.",
+  "failureCaptureSaveFailed": "Could not save the capture.",
+  "failureCaptureStoredInvalid": "A saved capture is not valid.",
+  "failureCaptureUpdateFailed": "Could not update the capture.",
+  "failureDatabaseDuplicate": "This record already exists.",
+  "failureHabitBeforeStart": "That day is before the habit was created.",
+  "failureHabitDuplicateId": "A habit with this id already exists.",
+  "failureHabitFutureDate": "You can only log today or earlier.",
+  "failureHabitLoadFailed": "Could not load habits.",
+  "failureHabitLoadOneFailed": "Could not load the habit.",
+  "failureHabitLogClearFailed": "Could not clear the habit log.",
+  "failureHabitLogSaveFailed": "Could not save the habit log.",
+  "failureHabitLogsLoadFailed": "Could not load habit logs.",
+  "failureHabitNameRequired": "Name is required.",
+  "failureHabitNameTooLong": "Name must be at most {max} characters.",
+  "@failureHabitNameTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "failureHabitNotFound": "This habit no longer exists.",
+  "failureHabitNotScheduled": "This habit is not scheduled on that day.",
+  "failureHabitRemoveFailed": "Could not remove the habit.",
+  "failureHabitRemoved": "This habit was removed.",
+  "failureHabitRemovedNotEditable": "This habit was removed and cannot be edited.",
+  "failureHabitSaveFailed": "Could not save the habit.",
+  "failureHabitStoredLogDateInvalid": "A saved habit log has an invalid date.",
+  "failureHabitStoredLogStatusInvalid": "A saved habit log has an unknown status.",
+  "failureHabitStoredWeekdayInvalid": "A saved habit has an invalid weekday.",
+  "failureHabitWeekdaysInvalid": "Days of the week must be Monday to Sunday.",
+  "failureHabitWeekdaysRequired": "Choose at least one day of the week.",
+  "failureReviewDuplicateId": "A review with this id already exists.",
+  "failureReviewNoteLoadFailed": "Could not load the note.",
+  "failureReviewNoteSaveFailed": "Could not save the note.",
+  "failureReviewPrioritiesLoadFailed": "Could not load the priorities.",
+  "failureReviewPrioritiesSaveFailed": "Could not save the priorities.",
+  "failureReviewPriorityPickedTwice": "A task can be picked only once.",
+  "failureReviewStoredNoteDateInvalid": "A saved daily note has an invalid date.",
+  "failureReviewStoredWeekDateInvalid": "A saved weekly review has an invalid date.",
+  "failureReviewTooManyPriorities": "Pick up to {max} priorities.",
+  "@failureReviewTooManyPriorities": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "failureReviewWeeklyLoadFailed": "Could not load the weekly review.",
+  "failureReviewWeeklySaveFailed": "Could not save the notes.",
+  "failureScheduleDateRequired": "Choose a date.",
+  "failureScheduleDuplicateId": "An event with this id already exists.",
+  "failureScheduleEndBeforeStart": "End time must be later than start time.",
+  "failureScheduleEndTimeInvalid": "End time must be a time of day.",
+  "failureScheduleLoadFailed": "Could not load the schedule.",
+  "failureScheduleLoadOneFailed": "Could not load the event.",
+  "failureScheduleNotFound": "This event no longer exists.",
+  "failureScheduleOneTimeWithWeekday": "A one-time event cannot also have a weekday.",
+  "failureScheduleReminderOffsetInvalid": "Remind at the start or 5, 10 or 15 minutes before.",
+  "failureScheduleRemoveFailed": "Could not remove the event.",
+  "failureScheduleRemovedNotEditable": "This event was removed and cannot be edited.",
+  "failureScheduleSaveFailed": "Could not save the event.",
+  "failureScheduleStartTimeInvalid": "Start time must be a time of day.",
+  "failureScheduleStoredEntryInvalid": "A saved event is not valid.",
+  "failureScheduleTitleRequired": "Title is required.",
+  "failureScheduleTitleTooLong": "Title must be at most {max} characters.",
+  "@failureScheduleTitleTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "failureScheduleWeekdayRequired": "Choose a day of the week.",
+  "failureScheduleWeeklyWithDate": "A weekly event cannot also have a date.",
+  "failureSettingsLoadFailed": "Could not load the settings.",
+  "failureSettingsRollingReviewDaysOutOfRange": "The rolling review covers {min} to {max} days.",
+  "@failureSettingsRollingReviewDaysOutOfRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "failureSettingsSaveFailed": "Could not save the settings.",
+  "failureSettingsTimeInvalid": "Times must be a time of day.",
+  "failureTaskAlreadyInStatus": "This task is already {status, select, todo{To do} inProgress{In progress} done{Done} archived{Archived} other{{status}}}.",
+  "@failureTaskAlreadyInStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "failureTaskArchivedNotEditable": "Archived tasks cannot be edited. Restore the task first.",
+  "failureTaskAreaTooLong": "Area must be at most {max} characters.",
+  "@failureTaskAreaTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "failureTaskAreasLoadFailed": "Could not load areas.",
+  "failureTaskChangedMeanwhile": "This task was changed in the meantime. Please try again.",
+  "failureTaskDuplicateId": "A task with this id already exists.",
+  "failureTaskLoadFailed": "Could not load tasks.",
+  "failureTaskLoadOneFailed": "Could not load the task.",
+  "failureTaskNotFound": "This task no longer exists.",
+  "failureTaskOnlyArchivedRestorable": "Only archived tasks can be restored.",
+  "failureTaskOnlyOpenReschedulable": "Only open tasks can be rescheduled.",
+  "failureTaskSaveFailed": "Could not save the task.",
+  "failureTaskStatusChangeNotAllowed": "A task cannot move from {from, select, todo{To do} inProgress{In progress} done{Done} archived{Archived} other{{from}}} to {to, select, todo{To do} inProgress{In progress} done{Done} archived{Archived} other{{to}}}.",
+  "@failureTaskStatusChangeNotAllowed": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "failureTaskStatusUpdateFailed": "Could not update the task status.",
+  "failureTaskStoredPriorityInvalid": "A saved task has an unknown priority.",
+  "failureTaskStoredStatusInvalid": "A saved task has an unknown status.",
+  "failureTaskTitleRequired": "Title is required.",
+  "failureTaskTitleTooLong": "Title must be at most {max} characters.",
+  "@failureTaskTitleTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "habitsActionsTooltip": "Habit actions",
+  "habitsClear": "Clear",
+  "habitsClearForTodaySemantic": "Clear {name} for today",
+  "@habitsClearForTodaySemantic": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "habitsClearTodayLog": "Clear today's log",
+  "habitsCompletion": "{completed} of {scheduled} completed",
+  "habitsCompletionWithSkipped": "{completed} of {scheduled} completed, {skipped} skipped",
+  "@habitsCompletionWithSkipped": {
+    "placeholders": {
+      "completed": {
+        "type": "int"
+      },
+      "scheduled": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "@habitsCompletion": {
+    "placeholders": {
+      "completed": {
+        "type": "int"
+      },
+      "scheduled": {
+        "type": "int"
+      }
+    }
+  },
+  "habitsDetailFallbackTitle": "Habit",
+  "habitsEditHabit": "Edit habit",
+  "habitsEmptyMessage": "Tap \"New habit\" to add one.",
+  "habitsEmptyTitle": "No habits yet",
+  "habitsEveryDay": "Every day",
+  "habitsFieldDescription": "Description",
+  "habitsFieldName": "Name",
+  "habitsLogActionsTooltip": "Log actions",
+  "habitsMarkCompleted": "Mark as completed",
+  "habitsMarkCompletedTodaySemantic": "Mark {name} as completed today",
+  "@habitsMarkCompletedTodaySemantic": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "habitsMarkSkipped": "Mark as skipped",
+  "habitsNewHabit": "New habit",
+  "habitsNoScheduledDaysYet": "No scheduled days yet this week",
+  "habitsNoneScheduledToday": "No habits scheduled today.",
+  "habitsNotFoundMessage": "It was removed or does not exist.",
+  "habitsNotFoundTitle": "Habit not found",
+  "habitsNotScheduledTodaySemantic": "Not scheduled today",
+  "habitsRemove": "Remove",
+  "habitsRemoveDialogMessage": "It will no longer appear in your habits. Its history is kept.",
+  "habitsRemoveDialogTitle": "Remove habit?",
+  "habitsRemovedMessage": "This habit was removed.",
+  "habitsRepeatsOn": "Repeats on",
+  "habitsSkipToday": "Skip today",
+  "habitsSkippedToday": "Skipped today",
+  "habitsStatusBeforeCreated": "Before the habit was created",
+  "habitsStatusCompleted": "Completed",
+  "habitsStatusNotLogged": "Not logged",
+  "habitsStatusSkipped": "Skipped",
+  "habitsStatusUpcoming": "Upcoming",
+  "habitsTitle": "Habits",
+  "habitsTodaySectionTitle": "Today's habits",
+  "habitsViewHabits": "View Habits",
+  "habitsWeeklyCompletionSemantic": "Weekly completion",
+  "remindersActionSkip": "Skip",
+  "remindersActionSnooze": "Snooze 10 min",
+  "remindersAllow": "Allow",
+  "remindersAllowed": "Notifications are allowed",
+  "remindersChannelDescription": "Schedule and review reminders you turned on.",
+  "remindersChannelName": "Reminders",
+  "remindersChecking": "Checking notifications...",
+  "remindersEventNote": "Event reminders are set on each event in the Schedule. Reminders may arrive a few minutes late to save battery.",
+  "remindersHideNamesSubtitle": "Show \"LifeOS reminder\" instead.",
+  "remindersHideNamesTitle": "Hide event names in notifications",
+  "remindersNotifHiddenTitle": "LifeOS reminder",
+  "remindersNotifRollingBody": "The last {days} days at a glance.",
+  "@remindersNotifRollingBody": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "remindersNotifRollingTitle": "Rolling review",
+  "remindersNotifStartsIn": "Starts in {minutes} minutes ({time})",
+  "@remindersNotifStartsIn": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "remindersNotifStartsNow": "Starts now ({time})",
+  "@remindersNotifStartsNow": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "remindersNotifWeeklyBody": "Look back at the week and plan the next one.",
+  "remindersNotifWeeklyTitle": "Weekly review",
+  "remindersNotifWrapUpBody": "A few minutes to close the day, if you like.",
+  "remindersNotificationsOff": "Notifications are off",
+  "remindersNotificationsOffHelp": "Reminders will not show. If Allow does not open a prompt, turn them on in the system settings: Apps > LifeOS > Notifications.",
+  "remindersOff": "Off",
+  "remindersQuietEnds": "Ends",
+  "remindersQuietNote": "No reminders are shown in this time.",
+  "remindersQuietStarts": "Starts",
+  "remindersRollingReviewTitle": "Rolling review (every {days} days)",
+  "@remindersRollingReviewTitle": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "remindersSectionPrivacy": "Privacy",
+  "remindersSectionQuietHours": "Quiet hours",
+  "remindersSectionReviews": "Reviews",
+  "remindersStatusUnknown": "Notification status is unknown",
+  "remindersTitle": "Reminders",
+  "remindersWeeklyReviewTitle": "Weekly review (Sundays)",
+  "remindersWrapUpTitle": "Daily wrap-up",
+  "captureActionsTooltip": "Capture actions",
+  "captureConvertToTask": "Convert to task",
+  "captureDeleteMessage": "This cannot be undone.",
+  "captureDeleteTitle": "Delete capture?",
+  "captureFabLabel": "Capture",
+  "captureHint": "A task, an idea, something to remember...",
+  "captureInboxCount": "{count, plural, =1{1 in Inbox} other{{count} in Inbox}}",
+  "@captureInboxCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "captureInboxEmptyMessage": "Captured items wait here until you process them.",
+  "captureInboxEmptyTitle": "Inbox is empty",
+  "captureInboxTitle": "Inbox",
+  "captureKeepAsNote": "Keep as note",
+  "captureMoveToInbox": "Move to Inbox",
+  "captureNotesEmptyMessage": "Captures you keep as notes appear here.",
+  "captureNotesEmptyTitle": "No notes",
+  "captureNotesTitle": "Notes",
+  "captureQuickTitle": "Quick capture",
+  "captureSavedToInbox": "Saved to Inbox",
+  "captureTaskCreated": "Task created",
+  "reviewCompletion": "{completed} of {scheduled} completed",
+  "reviewCompletionSkipped": "{completed} of {scheduled} completed, {skipped} skipped",
+  "@reviewCompletionSkipped": {
+    "placeholders": {
+      "completed": {
+        "type": "int"
+      },
+      "scheduled": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "@reviewCompletion": {
+    "placeholders": {
+      "completed": {
+        "type": "int"
+      },
+      "scheduled": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewDailyWrapUpSubtitle": "Close today in a few minutes",
+  "reviewDailyWrapUpTitle": "Daily wrap-up",
+  "reviewDoneTodayTitle": "Done today",
+  "reviewDueOn": "Due {date}",
+  "@reviewDueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewDueToday": "Due today",
+  "reviewEarlierEmpty": "Nothing is waiting from earlier days.",
+  "reviewEarlierSubtitle": "Open tasks whose due date has passed.",
+  "reviewEarlierTitle": "From earlier days",
+  "reviewHabitCompletionSemantics": "Habit completion this week",
+  "reviewHabitNotScheduled": "Not scheduled in these days.",
+  "reviewHabitProgress": "Done {completed} of {scheduled} planned days.",
+  "reviewHabitProgressSkipped": "Done {completed} of {scheduled} planned days, skipped {skipped}.",
+  "@reviewHabitProgressSkipped": {
+    "placeholders": {
+      "completed": {
+        "type": "int"
+      },
+      "scheduled": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "@reviewHabitProgress": {
+    "placeholders": {
+      "completed": {
+        "type": "int"
+      },
+      "scheduled": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewHabitsTitle": "Habits",
+  "reviewInboxEmpty": "Nothing waiting in the Inbox.",
+  "reviewInboxWaiting": "{count, plural, =1{1 capture is waiting.} other{{count} captures are waiting.}}",
+  "@reviewInboxWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewMovedToTomorrow": "Moved to tomorrow",
+  "reviewNoActiveHabits": "No active habits.",
+  "reviewNoHabitsThisWeek": "No habits scheduled this week.",
+  "reviewNoOpenTasksToPick": "No open tasks to pick from.",
+  "reviewNoTasksCompleted": "No tasks completed this week.",
+  "reviewNotesLabel": "How did the week go?",
+  "reviewNotesSave": "Save notes",
+  "reviewNotesSaved": "Notes saved.",
+  "reviewNotesTitle": "Notes",
+  "reviewNothingDoneToday": "Nothing marked done today. That is fine.",
+  "reviewNothingOpenToday": "Nothing due today is left open.",
+  "reviewOpenCount": "{count, plural, =1{1 open task.} other{{count} open tasks.}}",
+  "@reviewOpenCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewOpenInbox": "Open Inbox",
+  "reviewPickLimit": "Pick up to {max} priorities.",
+  "@reviewPickLimit": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewReschedule": "Reschedule",
+  "reviewRescheduled": "Rescheduled",
+  "reviewRollingDoneTitle": "Done",
+  "reviewRollingNothingDone": "No tasks marked done in these days.",
+  "reviewRollingPeriod": "Last {days} days: {start} to {end}",
+  "@reviewRollingPeriod": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewRollingSubtitle": "The last few days at a glance",
+  "reviewRollingTitle": "Rolling review",
+  "reviewStillOpenTitle": "Still open",
+  "reviewTasksCompletedCount": "Tasks completed: {count}",
+  "@reviewTasksCompletedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewTasksCompletedTitle": "Tasks completed",
+  "reviewTitle": "Review",
+  "reviewTodayPriorities": "Today's priorities",
+  "reviewTomorrowButton": "Tomorrow",
+  "reviewTomorrowPrioritiesSubtitle": "Pick up to {max}. They show first on Today.",
+  "@reviewTomorrowPrioritiesSubtitle": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewTomorrowPrioritiesTitle": "Tomorrow's priorities",
+  "reviewViewAllTasks": "View all tasks",
+  "reviewWrapUpIntro": "A few minutes to close the day. Skip anything you like.",
+  "reviewWrapUpNoteHint": "Optional",
+  "reviewWrapUpNoteTitle": "A note about today",
+  "scheduleDayHeadingToday": "{day} (today)",
+  "@scheduleDayHeadingToday": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleEditEvent": "Edit event",
+  "scheduleEmptyWeekMessage": "Tap \"New event\" to add one.",
+  "scheduleEmptyWeekTitle": "No events this week",
+  "scheduleEnds": "Ends {time}",
+  "@scheduleEnds": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleEventNotFound": "Event not found",
+  "scheduleEventRemovedMessage": "This event was removed from your schedule.",
+  "scheduleFieldDescription": "Description",
+  "scheduleFieldTitle": "Title",
+  "scheduleKindOneTime": "One-time",
+  "scheduleKindWeekly": "Weekly",
+  "scheduleNewEvent": "New event",
+  "scheduleNoEventsDay": "No events",
+  "scheduleNoEventsToday": "No events today.",
+  "scheduleOneTimeEventLabel": "One-time event",
+  "scheduleReminder": "Reminder",
+  "scheduleReminderAtStart": "At the start",
+  "scheduleReminderMinutesBefore": "{minutes, plural, =1{1 minute before} other{{minutes} minutes before}}",
+  "@scheduleReminderMinutesBefore": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "scheduleReminderOff": "Off",
+  "scheduleRemove": "Remove",
+  "scheduleRemoveEventBody": "It will no longer appear in your schedule.",
+  "scheduleRemoveEventTitle": "Remove event?",
+  "scheduleRepeatsEvery": "Repeats every",
+  "scheduleStarts": "Starts {time}",
+  "@scheduleStarts": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleTitle": "Schedule",
+  "scheduleTodaySectionTitle": "Today's schedule",
+  "scheduleViewSchedule": "View Schedule",
+  "scheduleWeeklyEventLabel": "Weekly event",
+  "todayInboxTooltip": "Inbox",
+  "todayNextTitle": "Next: {title}",
+  "@todayNextTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "todayNothingElse": "Nothing else on the schedule today",
+  "todayNothingPlanned": "Nothing planned for today.",
+  "todayNowTitle": "Now: {title}",
+  "@todayNowTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "todayProgressCount": "{completed} of {total} done today",
+  "@todayProgressCount": {
+    "placeholders": {
+      "completed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "todayProgressSemantics": "Progress today",
+  "todayProgressUnavailable": "Progress is unavailable. {message}",
+  "@todayProgressUnavailable": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "todayRestOfDay": "The rest of the day is yours.",
+  "todaySettingsTooltip": "Settings",
+  "todayTitle": "Today",
+  "tasksActionArchive": "Archive",
+  "tasksActionMarkDone": "Mark as Done",
+  "tasksActionMarkInProgress": "Mark as In progress",
+  "tasksActionMarkTodo": "Mark as To do",
+  "tasksActionRestore": "Restore",
+  "tasksActionsTooltip": "Task actions",
+  "tasksArchivedMessage": "This task is archived. Restore it to edit.",
+  "tasksArchivedTask": "Archived task",
+  "tasksCheckboxMarkDone": "Mark {title} as done",
+  "@tasksCheckboxMarkDone": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "tasksCheckboxMarkTodo": "Mark {title} as to do",
+  "@tasksCheckboxMarkTodo": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "tasksClearDueDate": "Clear due date",
+  "tasksDueOn": "Due {date}",
+  "@tasksDueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "tasksEditTask": "Edit task",
+  "tasksEmptyFiltered": "No {filter} tasks",
+  "@tasksEmptyFiltered": {
+    "placeholders": {
+      "filter": {
+        "type": "String"
+      }
+    }
+  },
+  "tasksEmptyMessage": "Tap \"New task\" to add one.",
+  "tasksEmptyTitle": "No tasks yet",
+  "tasksFieldArea": "Area",
+  "tasksFieldAreaHelper": "Pick one below or type your own.",
+  "tasksFieldDescription": "Description",
+  "tasksFieldDueDate": "Due date",
+  "tasksFieldPriority": "Priority",
+  "tasksFieldTitle": "Title",
+  "tasksFilterActive": "Active",
+  "tasksNewTask": "New task",
+  "tasksNoDueDate": "No due date",
+  "tasksNotFoundTitle": "Task not found",
+  "tasksOverdueNoticeSubtitle": "Pick them up or move them when it suits you.",
+  "tasksOverdueNoticeTitle": "{count, plural, =1{1 task from earlier days is still open} other{{count} tasks from earlier days are still open}}",
+  "@tasksOverdueNoticeTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tasksOverdueOn": "Overdue {date}",
+  "@tasksOverdueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "tasksPriorityHigh": "High",
+  "tasksPriorityLabel": "{priority} priority",
+  "@tasksPriorityLabel": {
+    "placeholders": {
+      "priority": {
+        "type": "String"
+      }
+    }
+  },
+  "tasksPriorityLow": "Low",
+  "tasksPriorityMedium": "Medium",
+  "tasksQuickCaptureTooltip": "Quick capture",
+  "tasksStatusArchived": "Archived",
+  "tasksStatusDone": "Done",
+  "tasksStatusInProgress": "In progress",
+  "tasksStatusTodo": "To do",
+  "tasksTitle": "Tasks",
+  "tasksTodayEmpty": "No tasks due today.",
+  "tasksTodayTitle": "Today's tasks",
+  "tasksViewAll": "View All Tasks"
+}

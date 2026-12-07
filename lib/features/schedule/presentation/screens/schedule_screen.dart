@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router.dart';
 import '../../../../core/time/clock_provider.dart';
 import '../../../../core/time/local_day.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../../shared/formatting/weekday_names.dart';
 import '../../../../shared/widgets/state_views.dart';
 import '../../../../shared/widgets/week_header.dart';
@@ -39,11 +40,11 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
     final entries = ref.watch(provider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Schedule')),
+      appBar: AppBar(title: Text(context.l10n.scheduleTitle)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push(AppRoutes.newSchedule),
         icon: const Icon(Icons.add),
-        label: const Text('New event'),
+        label: Text(context.l10n.scheduleNewEvent),
       ),
       body: Column(
         children: [
@@ -62,10 +63,10 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
                 onRetry: () => ref.invalidate(provider),
               ),
               data: (entries) => entries.isEmpty
-                  ? const EmptyView(
+                  ? EmptyView(
                       icon: Icons.calendar_month_outlined,
-                      title: 'No events this week',
-                      message: 'Tap "New event" to add one.',
+                      title: context.l10n.scheduleEmptyWeekTitle,
+                      message: context.l10n.scheduleEmptyWeekMessage,
                     )
                   : _WeekList(
                       weekStart: weekStart,
@@ -100,6 +101,9 @@ class _WeekList extends StatelessWidget {
       final day = addLocalDays(weekStart, i);
       final isToday = day == today;
       final dayEntries = entriesForDay(entries, day);
+      final label =
+          '${weekdayName(day.weekday, context.localeName)}, '
+          '${localizations.formatShortMonthDay(day)}';
       children.add(
         Padding(
           padding: const EdgeInsets.fromLTRB(
@@ -109,9 +113,7 @@ class _WeekList extends StatelessWidget {
             AppSpacing.xs,
           ),
           child: Text(
-            '${weekdayName(day.weekday)}, '
-            '${localizations.formatShortMonthDay(day)}'
-            '${isToday ? ' (today)' : ''}',
+            isToday ? context.l10n.scheduleDayHeadingToday(label) : label,
             style: theme.textTheme.titleSmall?.copyWith(
               color: isToday ? theme.colorScheme.primary : null,
             ),
@@ -123,7 +125,7 @@ class _WeekList extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.m),
             child: Text(
-              'No events',
+              context.l10n.scheduleNoEventsDay,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.outline,
               ),

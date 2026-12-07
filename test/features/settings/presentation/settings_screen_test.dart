@@ -53,6 +53,38 @@ void main() {
     );
   });
 
+  testWidgets('choosing Tiếng Việt switches the text and saves it', (
+    tester,
+  ) async {
+    await pump(tester, AppRoutes.settings);
+    expect(find.text('Language'), findsOneWidget);
+
+    await tester.tap(find.text('Tiếng Việt'));
+    await tester.pumpAndSettle();
+
+    expect(settings.settings.language, AppLanguage.vi);
+    expect(find.text('Cài đặt'), findsOneWidget);
+    expect(find.text('Settings'), findsNothing);
+  });
+
+  testWidgets('choosing System returns to the device language', (tester) async {
+    await pump(tester, AppRoutes.settings);
+    await tester.tap(find.text('Tiếng Việt'));
+    await tester.pumpAndSettle();
+    expect(find.text('Cài đặt'), findsOneWidget);
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(SegmentedButton<AppLanguage>),
+        matching: find.text('Theo hệ thống'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(settings.settings.language, AppLanguage.system);
+    expect(find.text('Settings'), findsOneWidget);
+  });
+
   testWidgets('changes the rolling review length', (tester) async {
     await pump(tester, AppRoutes.settings);
     await tester.tap(find.text('3 days'));

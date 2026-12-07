@@ -37,11 +37,16 @@ class HabitInput {
 String normalizeHabitName(String raw) {
   final name = raw.trim();
   if (name.isEmpty) {
-    throw const ValidationFailure('Name is required.');
+    throw const ValidationFailure(
+      'Name is required.',
+      code: 'habit.nameRequired',
+    );
   }
   if (name.length > habitNameMaxLength) {
     throw const ValidationFailure(
       'Name must be at most $habitNameMaxLength characters.',
+      code: 'habit.nameTooLong',
+      args: {'max': habitNameMaxLength},
     );
   }
   return name;
@@ -50,10 +55,16 @@ String normalizeHabitName(String raw) {
 /// Requires at least one weekday and only values 1-7.
 Set<int> normalizeHabitWeekdays(Set<int> weekdays) {
   if (weekdays.isEmpty) {
-    throw const ValidationFailure('Choose at least one day of the week.');
+    throw const ValidationFailure(
+      'Choose at least one day of the week.',
+      code: 'habit.weekdaysRequired',
+    );
   }
   if (weekdays.any((day) => day < 1 || day > 7)) {
-    throw const ValidationFailure('Days of the week must be Monday to Sunday.');
+    throw const ValidationFailure(
+      'Days of the week must be Monday to Sunday.',
+      code: 'habit.weekdaysInvalid',
+    );
   }
   return Set.unmodifiable(weekdays);
 }

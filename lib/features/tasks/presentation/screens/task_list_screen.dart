@@ -4,23 +4,27 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router.dart';
 import '../../../../shared/widgets/state_views.dart';
+import '../../../../l10n/l10n.dart';
 import '../../domain/entities/task.dart';
 import '../providers/task_providers.dart';
+import '../widgets/task_formatting.dart';
 import '../widgets/task_tile.dart';
 import '../../../../shared/theme/app_spacing.dart';
 
 /// List filters. Active shows every non-archived task (the default).
 enum TaskListFilter {
-  active('Active', null),
-  todo('To do', TaskStatus.todo),
-  inProgress('In progress', TaskStatus.inProgress),
-  done('Done', TaskStatus.done),
-  archived('Archived', TaskStatus.archived);
+  active(null),
+  todo(TaskStatus.todo),
+  inProgress(TaskStatus.inProgress),
+  done(TaskStatus.done),
+  archived(TaskStatus.archived);
 
-  const TaskListFilter(this.label, this.status);
+  const TaskListFilter(this.status);
 
-  final String label;
   final TaskStatus? status;
+
+  String text(AppLocalizations l10n) =>
+      status?.text(l10n) ?? l10n.tasksFilterActive;
 }
 
 /// All tasks, reached from Today's "View All Tasks" (design.md section 3).
@@ -41,10 +45,10 @@ class _TaskListScreenState extends ConsumerState<TaskListScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Tasks'),
+        title: Text(context.l10n.tasksTitle),
         actions: [
           IconButton(
-            tooltip: 'Quick capture',
+            tooltip: context.l10n.tasksQuickCaptureTooltip,
             icon: const Icon(Icons.bolt_outlined),
             onPressed: () => context.push(AppRoutes.capture),
           ),
@@ -53,7 +57,7 @@ class _TaskListScreenState extends ConsumerState<TaskListScreen> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push(AppRoutes.newTask),
         icon: const Icon(Icons.add),
-        label: const Text('New task'),
+        label: Text(context.l10n.tasksNewTask),
       ),
       body: Column(
         children: [
@@ -71,7 +75,7 @@ class _TaskListScreenState extends ConsumerState<TaskListScreen> {
                       horizontal: AppSpacing.xs,
                     ),
                     child: ChoiceChip(
-                      label: Text(filter.label),
+                      label: Text(filter.text(context.l10n)),
                       selected: filter == _filter,
                       onSelected: (_) => setState(() => _filter = filter),
                     ),
@@ -114,15 +118,17 @@ class _EmptyTasks extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (filter == TaskListFilter.active) {
-      return const EmptyView(
+      return EmptyView(
         icon: Icons.task_alt,
-        title: 'No tasks yet',
-        message: 'Tap "New task" to add one.',
+        title: context.l10n.tasksEmptyTitle,
+        message: context.l10n.tasksEmptyMessage,
       );
     }
     return EmptyView(
       icon: Icons.inbox_outlined,
-      title: 'No ${filter.label.toLowerCase()} tasks',
+      title: context.l10n.tasksEmptyFiltered(
+        filter.text(context.l10n).toLowerCase(),
+      ),
     );
   }
 }

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../../shared/theme/app_spacing.dart';
 import '../providers/task_providers.dart';
 
@@ -19,12 +20,8 @@ class TodayOverdueNotice extends ConsumerWidget {
     final card = Card(
       child: ListTile(
         leading: const Icon(Icons.history),
-        title: Text(
-          count == 1
-              ? '1 task from earlier days is still open'
-              : '$count tasks from earlier days are still open',
-        ),
-        subtitle: const Text('Pick them up or move them when it suits you.'),
+        title: Text(context.l10n.tasksOverdueNoticeTitle(count)),
+        subtitle: Text(context.l10n.tasksOverdueNoticeSubtitle),
         trailing: const Icon(Icons.chevron_right),
         onTap: () => context.push(AppRoutes.tasks),
       ),

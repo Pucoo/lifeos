@@ -6,6 +6,8 @@ import '../../../../app/router.dart';
 import '../../../../core/failures/failure.dart';
 import '../../../../core/time/clock_provider.dart';
 import '../../../../core/time/local_day.dart';
+import '../../../../l10n/failure_text.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/state_views.dart';
 import '../../domain/entities/task.dart';
 import '../../domain/entities/task_input.dart';
@@ -35,8 +37,8 @@ class TaskFormScreen extends ConsumerWidget {
         child: error is NotFoundFailure
             ? EmptyView(
                 icon: Icons.search_off,
-                title: 'Task not found',
-                message: error.message,
+                title: context.l10n.tasksNotFoundTitle,
+                message: context.failureMessage(error),
               )
             : ErrorView(
                 error: error,
@@ -65,7 +67,7 @@ class _Placeholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Edit task')),
+      appBar: AppBar(title: Text(context.l10n.tasksEditTask)),
       body: child,
     );
   }
@@ -79,11 +81,11 @@ class _ArchivedTask extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Archived task')),
+      appBar: AppBar(title: Text(context.l10n.tasksArchivedTask)),
       body: EmptyView(
         icon: Icons.archive_outlined,
         title: task.title,
-        message: 'This task is archived. Restore it to edit.',
+        message: context.l10n.tasksArchivedMessage,
         action: FilledButton.icon(
           onPressed: () async {
             final failure = await ref
@@ -97,7 +99,7 @@ class _ArchivedTask extends ConsumerWidget {
             }
           },
           icon: const Icon(Icons.unarchive_outlined),
-          label: const Text('Restore'),
+          label: Text(context.l10n.tasksActionRestore),
         ),
       ),
     );
@@ -153,7 +155,7 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
       normalize();
       return null;
     } on ValidationFailure catch (failure) {
-      return failure.message;
+      return context.failureMessage(failure);
     }
   }
 
@@ -210,11 +212,13 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(_isEditing ? 'Edit task' : 'New task'),
+        title: Text(
+          _isEditing ? context.l10n.tasksEditTask : context.l10n.tasksNewTask,
+        ),
         actions: [
           if (task != null)
             IconButton(
-              tooltip: 'Archive',
+              tooltip: context.l10n.tasksActionArchive,
               icon: const Icon(Icons.archive_outlined),
               onPressed: _saving
                   ? null
@@ -241,7 +245,9 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
                   autofocus: !_isEditing,
                   textCapitalization: TextCapitalization.sentences,
                   maxLength: taskTitleMaxLength,
-                  decoration: const InputDecoration(labelText: 'Title'),
+                  decoration: InputDecoration(
+                    labelText: context.l10n.tasksFieldTitle,
+                  ),
                   validator: (value) =>
                       _validate(() => normalizeTaskTitle(value ?? '')),
                 ),
@@ -251,17 +257,22 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
                   minLines: 2,
                   maxLines: 5,
                   textCapitalization: TextCapitalization.sentences,
-                  decoration: const InputDecoration(labelText: 'Description'),
+                  decoration: InputDecoration(
+                    labelText: context.l10n.tasksFieldDescription,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.m),
-                Text('Priority', style: theme.textTheme.labelLarge),
+                Text(
+                  context.l10n.tasksFieldPriority,
+                  style: theme.textTheme.labelLarge,
+                ),
                 const SizedBox(height: AppSpacing.s),
                 SegmentedButton<TaskPriority>(
                   segments: [
                     for (final priority in TaskPriority.values)
                       ButtonSegment(
                         value: priority,
-                        label: Text(priority.label),
+                        label: Text(priority.text(context.l10n)),
                       ),
                   ],
                   selected: {_priority},
@@ -272,9 +283,9 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
                 TextFormField(
                   controller: _area,
                   maxLength: taskAreaMaxLength,
-                  decoration: const InputDecoration(
-                    labelText: 'Area',
-                    helperText: 'Pick one below or type your own.',
+                  decoration: InputDecoration(
+                    labelText: context.l10n.tasksFieldArea,
+                    helperText: context.l10n.tasksFieldAreaHelper,
                   ),
                   validator: (value) =>
                       _validate(() => normalizeTaskArea(value)),
@@ -293,7 +304,10 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
                   ],
                 ),
                 const SizedBox(height: AppSpacing.m),
-                Text('Due date', style: theme.textTheme.labelLarge),
+                Text(
+                  context.l10n.tasksFieldDueDate,
+                  style: theme.textTheme.labelLarge,
+                ),
                 const SizedBox(height: AppSpacing.s),
                 Row(
                   children: [
@@ -303,7 +317,7 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
                         icon: const Icon(Icons.event),
                         label: Text(
                           dueDate == null
-                              ? 'No due date'
+                              ? context.l10n.tasksNoDueDate
                               : formatTaskDate(
                                   context,
                                   dueDate,
@@ -314,7 +328,7 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
                     ),
                     if (dueDate != null)
                       IconButton(
-                        tooltip: 'Clear due date',
+                        tooltip: context.l10n.tasksClearDueDate,
                         onPressed: () => setState(() => _dueDate = null),
                         icon: const Icon(Icons.clear),
                       ),
@@ -323,7 +337,7 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
                 const SizedBox(height: AppSpacing.l),
                 FilledButton(
                   onPressed: _saving ? null : _save,
-                  child: const Text('Save'),
+                  child: Text(context.l10n.commonSave),
                 ),
               ],
             ),

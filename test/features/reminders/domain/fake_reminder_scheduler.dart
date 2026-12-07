@@ -1,4 +1,5 @@
 import 'package:lifeos/features/reminders/domain/entities/planned_reminder.dart';
+import 'package:lifeos/features/reminders/domain/entities/reminder_texts.dart';
 import 'package:lifeos/features/reminders/domain/repositories/reminder_scheduler.dart';
 
 /// [ReminderScheduler] that records plans instead of scheduling.
@@ -9,6 +10,7 @@ class FakeReminderScheduler implements ReminderScheduler {
   bool grantOnRequest;
   int permissionRequests = 0;
   final List<List<PlannedReminder>> plans = [];
+  final List<ReminderLabels> labelsUsed = [];
 
   @override
   Future<bool> areNotificationsAllowed() async => allowed;
@@ -21,7 +23,11 @@ class FakeReminderScheduler implements ReminderScheduler {
   }
 
   @override
-  Future<void> replaceAll(List<PlannedReminder> reminders) async {
+  Future<void> replaceAll(
+    List<PlannedReminder> reminders, {
+    ReminderLabels labels = ReminderLabels.english,
+  }) async {
     plans.add(reminders);
+    labelsUsed.add(labels);
   }
 }

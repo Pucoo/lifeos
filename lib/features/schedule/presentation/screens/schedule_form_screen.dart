@@ -6,6 +6,8 @@ import '../../../../app/router.dart';
 import '../../../../core/failures/failure.dart';
 import '../../../../core/time/clock_provider.dart';
 import '../../../../core/time/local_day.dart';
+import '../../../../l10n/failure_text.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../../shared/formatting/weekday_names.dart';
 import '../../../../shared/widgets/state_views.dart';
 import '../../domain/entities/schedule_entry.dart';
@@ -36,8 +38,8 @@ class ScheduleFormScreen extends ConsumerWidget {
         child: error is NotFoundFailure
             ? EmptyView(
                 icon: Icons.search_off,
-                title: 'Event not found',
-                message: error.message,
+                title: context.l10n.scheduleEventNotFound,
+                message: context.failureMessage(error),
               )
             : ErrorView(
                 error: error,
@@ -50,7 +52,7 @@ class ScheduleFormScreen extends ConsumerWidget {
               child: EmptyView(
                 icon: Icons.event_busy_outlined,
                 title: entry.title,
-                message: 'This event was removed from your schedule.',
+                message: context.l10n.scheduleEventRemovedMessage,
               ),
             ),
     );
@@ -73,7 +75,7 @@ class _Placeholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Edit event')),
+      appBar: AppBar(title: Text(context.l10n.scheduleEditEvent)),
       body: child,
     );
   }
@@ -125,13 +127,13 @@ class _ScheduleFormState extends ConsumerState<_ScheduleForm> {
     super.dispose();
   }
 
-  /// The inline error for the time range, or null when it is valid.
-  String? get _timeError {
+  /// The time range failure, or null when the range is valid.
+  ValidationFailure? get _timeFailure {
     try {
       validateScheduleTimes(_start, _end);
       return null;
     } on ValidationFailure catch (failure) {
-      return failure.message;
+      return failure;
     }
   }
 
@@ -176,7 +178,7 @@ class _ScheduleFormState extends ConsumerState<_ScheduleForm> {
   }
 
   Future<void> _save() async {
-    if (!_formKey.currentState!.validate() || _timeError != null) {
+    if (!_formKey.currentState!.validate() || _timeFailure != null) {
       setState(() {});
       return;
     }
@@ -203,16 +205,16 @@ class _ScheduleFormState extends ConsumerState<_ScheduleForm> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Remove event?'),
-        content: const Text('It will no longer appear in your schedule.'),
+        title: Text(context.l10n.scheduleRemoveEventTitle),
+        content: Text(context.l10n.scheduleRemoveEventBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Remove'),
+            child: Text(context.l10n.scheduleRemove),
           ),
         ],
       ),
@@ -226,17 +228,20 @@ class _ScheduleFormState extends ConsumerState<_ScheduleForm> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final entry = widget.entry;
-    final timeError = _timeError;
+    final timeFailure = _timeFailure;
     final localizations = MaterialLocalizations.of(context);
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(_isEditing ? 'Edit event' : 'New event'),
+        title: Text(
+          _isEditing ? l10n.scheduleEditEvent : l10n.scheduleNewEvent,
+        ),
         actions: [
           if (entry != null)
             IconButton(
-              tooltip: 'Remove',
+              tooltip: l10n.scheduleRemove,
               icon: const Icon(Icons.delete_outline),
               onPressed: _saving ? null : () => _confirmRemove(entry),
             ),
@@ -255,13 +260,15 @@ class _ScheduleFormState extends ConsumerState<_ScheduleForm> {
                   autofocus: !_isEditing,
                   textCapitalization: TextCapitalization.sentences,
                   maxLength: scheduleTitleMaxLength,
-                  decoration: const InputDecoration(labelText: 'Title'),
+                  decoration: InputDecoration(
+                    labelText: l10n.scheduleFieldTitle,
+                  ),
                   validator: (value) {
                     try {
                       normalizeScheduleTitle(value ?? '');
                       return null;
                     } on ValidationFailure catch (failure) {
-                      return failure.message;
+                      return context.failureMessage(failure);
                     }
                   },
                 ),
@@ -271,20 +278,22 @@ class _ScheduleFormState extends ConsumerState<_ScheduleForm> {
                   minLines: 2,
                   maxLines: 5,
                   textCapitalization: TextCapitalization.sentences,
-                  decoration: const InputDecoration(labelText: 'Description'),
+                  decoration: InputDecoration(
+                    labelText: l10n.scheduleFieldDescription,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.m),
                 SegmentedButton<ScheduleKind>(
-                  segments: const [
+                  segments: [
                     ButtonSegment(
                       value: ScheduleKind.recurring,
-                      icon: Icon(Icons.repeat),
-                      label: Text('Weekly'),
+                      icon: const Icon(Icons.repeat),
+                      label: Text(l10n.scheduleKindWeekly),
                     ),
                     ButtonSegment(
                       value: ScheduleKind.oneTime,
-                      icon: Icon(Icons.event),
-                      label: Text('One-time'),
+                      icon: const Icon(Icons.event),
+                      label: Text(l10n.scheduleKindOneTime),
                     ),
                   ],
                   selected: {_kind},
@@ -295,14 +304,14 @@ class _ScheduleFormState extends ConsumerState<_ScheduleForm> {
                 if (_kind == ScheduleKind.recurring)
                   DropdownButtonFormField<int>(
                     initialValue: _weekday,
-                    decoration: const InputDecoration(
-                      labelText: 'Repeats every',
+                    decoration: InputDecoration(
+                      labelText: l10n.scheduleRepeatsEvery,
                     ),
                     items: [
                       for (var day = 1; day <= 7; day++)
                         DropdownMenuItem(
                           value: day,
-                          child: Text(weekdayName(day)),
+                          child: Text(weekdayName(day, context.localeName)),
                         ),
                     ],
                     onChanged: (value) {
@@ -323,7 +332,9 @@ class _ScheduleFormState extends ConsumerState<_ScheduleForm> {
                         onPressed: () => _pickTime(isStart: true),
                         icon: const Icon(Icons.schedule),
                         label: Text(
-                          'Starts ${formatMinuteOfDay(context, _start)}',
+                          l10n.scheduleStarts(
+                            formatMinuteOfDay(context, _start),
+                          ),
                         ),
                       ),
                     ),
@@ -332,16 +343,18 @@ class _ScheduleFormState extends ConsumerState<_ScheduleForm> {
                       child: OutlinedButton.icon(
                         onPressed: () => _pickTime(isStart: false),
                         icon: const Icon(Icons.schedule),
-                        label: Text('Ends ${formatMinuteOfDay(context, _end)}'),
+                        label: Text(
+                          l10n.scheduleEnds(formatMinuteOfDay(context, _end)),
+                        ),
                       ),
                     ),
                   ],
                 ),
-                if (timeError != null)
+                if (timeFailure != null)
                   Padding(
                     padding: const EdgeInsets.only(top: AppSpacing.s),
                     child: Text(
-                      timeError,
+                      context.failureMessage(timeFailure),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.error,
                       ),
@@ -350,16 +363,19 @@ class _ScheduleFormState extends ConsumerState<_ScheduleForm> {
                 const SizedBox(height: AppSpacing.m),
                 DropdownButtonFormField<int?>(
                   initialValue: _reminder,
-                  decoration: const InputDecoration(labelText: 'Reminder'),
+                  decoration: InputDecoration(labelText: l10n.scheduleReminder),
                   items: [
-                    const DropdownMenuItem(value: null, child: Text('Off')),
+                    DropdownMenuItem(
+                      value: null,
+                      child: Text(l10n.scheduleReminderOff),
+                    ),
                     for (final offset in reminderOffsets)
                       DropdownMenuItem(
                         value: offset,
                         child: Text(
                           offset == 0
-                              ? 'At the start'
-                              : '$offset minutes before',
+                              ? l10n.scheduleReminderAtStart
+                              : l10n.scheduleReminderMinutesBefore(offset),
                         ),
                       ),
                   ],
@@ -368,7 +384,7 @@ class _ScheduleFormState extends ConsumerState<_ScheduleForm> {
                 const SizedBox(height: AppSpacing.l),
                 FilledButton(
                   onPressed: _saving ? null : _save,
-                  child: const Text('Save'),
+                  child: Text(l10n.commonSave),
                 ),
               ],
             ),

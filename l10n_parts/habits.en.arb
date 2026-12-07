@@ -1,0 +1,64 @@
+{
+  "habitsTitle": "Habits",
+  "habitsNewHabit": "New habit",
+  "habitsEditHabit": "Edit habit",
+  "habitsEmptyTitle": "No habits yet",
+  "habitsEmptyMessage": "Tap \"New habit\" to add one.",
+  "habitsNotFoundTitle": "Habit not found",
+  "habitsNotFoundMessage": "It was removed or does not exist.",
+  "habitsRemovedMessage": "This habit was removed.",
+  "habitsDetailFallbackTitle": "Habit",
+  "habitsRemove": "Remove",
+  "habitsRemoveDialogTitle": "Remove habit?",
+  "habitsRemoveDialogMessage": "It will no longer appear in your habits. Its history is kept.",
+  "habitsEveryDay": "Every day",
+  "habitsCompletion": "{completed} of {scheduled} completed",
+  "@habitsCompletion": {
+    "placeholders": {
+      "completed": {"type": "int"},
+      "scheduled": {"type": "int"}
+    }
+  },
+  "habitsCompletionWithSkipped": "{completed} of {scheduled} completed, {skipped} skipped",
+  "@habitsCompletionWithSkipped": {
+    "placeholders": {
+      "completed": {"type": "int"},
+      "scheduled": {"type": "int"},
+      "skipped": {"type": "int"}
+    }
+  },
+  "habitsNoScheduledDaysYet": "No scheduled days yet this week",
+  "habitsSkippedToday": "Skipped today",
+  "habitsClearForTodaySemantic": "Clear {name} for today",
+  "@habitsClearForTodaySemantic": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "habitsMarkCompletedTodaySemantic": "Mark {name} as completed today",
+  "@habitsMarkCompletedTodaySemantic": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "habitsNotScheduledTodaySemantic": "Not scheduled today",
+  "habitsActionsTooltip": "Habit actions",
+  "habitsMarkCompleted": "Mark as completed",
+  "habitsSkipToday": "Skip today",
+  "habitsClearTodayLog": "Clear today's log",
+  "habitsTodaySectionTitle": "Today's habits",
+  "habitsViewHabits": "View Habits",
+  "habitsNoneScheduledToday": "No habits scheduled today.",
+  "habitsWeeklyCompletionSemantic": "Weekly completion",
+  "habitsStatusCompleted": "Completed",
+  "habitsStatusSkipped": "Skipped",
+  "habitsStatusUpcoming": "Upcoming",
+  "habitsStatusBeforeCreated": "Before the habit was created",
+  "habitsStatusNotLogged": "Not logged",
+  "habitsLogActionsTooltip": "Log actions",
+  "habitsMarkSkipped": "Mark as skipped",
+  "habitsClear": "Clear",
+  "habitsFieldName": "Name",
+  "habitsFieldDescription": "Description",
+  "habitsRepeatsOn": "Repeats on"
+}

@@ -6,6 +6,7 @@ import '../../../../app/router.dart';
 import '../../../../core/time/clock_provider.dart';
 import '../../../../core/time/local_date_range.dart';
 import '../../../../core/time/local_day.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/state_views.dart';
 import '../../domain/entities/habit_rules.dart';
 import '../providers/habit_providers.dart';
@@ -42,14 +43,14 @@ class TodayHabitsSection extends ConsumerWidget {
           if (canLogHabitOn(habit, today, today)) habit,
       ];
       body = todays.isEmpty
-          ? const Padding(
-              padding: EdgeInsets.fromLTRB(
+          ? Padding(
+              padding: const EdgeInsets.fromLTRB(
                 AppSpacing.m,
                 AppSpacing.s,
                 AppSpacing.m,
                 AppSpacing.m,
               ),
-              child: Text('No habits scheduled today.'),
+              child: Text(context.l10n.habitsNoneScheduledToday),
             )
           : Column(
               children: [
@@ -83,13 +84,13 @@ class TodayHabitsSection extends ConsumerWidget {
               children: [
                 Expanded(
                   child: Text(
-                    "Today's habits",
+                    context.l10n.habitsTodaySectionTitle,
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                 ),
                 TextButton(
                   onPressed: () => context.go(AppRoutes.habits),
-                  child: const Text('View Habits'),
+                  child: Text(context.l10n.habitsViewHabits),
                 ),
               ],
             ),

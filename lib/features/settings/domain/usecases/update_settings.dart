@@ -37,6 +37,8 @@ void validateSettings(AppSettings settings) {
     throw const ValidationFailure(
       'The rolling review covers $rollingReviewMinDays to '
       '$rollingReviewMaxDays days.',
+      code: 'settings.rollingReviewDaysOutOfRange',
+      args: {'min': rollingReviewMinDays, 'max': rollingReviewMaxDays},
     );
   }
   final minutes = [
@@ -47,6 +49,9 @@ void validateSettings(AppSettings settings) {
     settings.weeklyReviewReminderMinute,
   ];
   if (!minutes.every(_isMinuteOfDay)) {
-    throw const ValidationFailure('Times must be a time of day.');
+    throw const ValidationFailure(
+      'Times must be a time of day.',
+      code: 'settings.timeInvalid',
+    );
   }
 }

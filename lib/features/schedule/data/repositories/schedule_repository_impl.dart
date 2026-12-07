@@ -8,7 +8,15 @@ import '../../domain/repositories/schedule_repository.dart';
 import '../datasources/schedule_local_datasource.dart';
 import '../models/schedule_mapper.dart';
 
-const _notFound = NotFoundFailure('This event no longer exists.');
+const _notFound = NotFoundFailure(
+  'This event no longer exists.',
+  code: 'schedule.notFound',
+);
+
+const _loadScheduleMessage = 'Could not load the schedule.';
+const _loadScheduleCode = 'schedule.loadFailed';
+const _saveEventMessage = 'Could not save the event.';
+const _saveEventCode = 'schedule.saveFailed';
 
 /// Drift-backed [ScheduleRepository]. Converts known database errors to
 /// `Failure`s and lets unknown errors through unchanged (design.md 9).
@@ -27,7 +35,8 @@ class ScheduleRepositoryImpl implements ScheduleRepository {
       _dataSource
           .watchForDate(day.weekday, formatLocalDate(day))
           .map(_toSortedEntries),
-      message: 'Could not load the schedule.',
+      message: _loadScheduleMessage,
+      code: _loadScheduleCode,
     );
   }
 
@@ -39,46 +48,61 @@ class ScheduleRepositoryImpl implements ScheduleRepository {
       _dataSource
           .watchBetween(formatLocalDate(first), formatLocalDate(last))
           .map(_toSortedEntries),
-      message: 'Could not load the schedule.',
+      message: _loadScheduleMessage,
+      code: _loadScheduleCode,
     );
   }
 
   @override
   Stream<List<ScheduleEntry>> watchActiveEntries() => guardDatabaseStream(
     _dataSource.watchActive().map(_toSortedEntries),
-    message: 'Could not load the schedule.',
+    message: _loadScheduleMessage,
+    code: _loadScheduleCode,
   );
 
   @override
-  Future<ScheduleEntry> getEntry(String id) => guardDatabase(() async {
-    final row = await _dataSource.find(id);
-    if (row == null) throw _notFound;
-    return ScheduleMapper.fromRow(row);
-  }, message: 'Could not load the event.');
+  Future<ScheduleEntry> getEntry(String id) => guardDatabase(
+    () async {
+      final row = await _dataSource.find(id);
+      if (row == null) throw _notFound;
+      return ScheduleMapper.fromRow(row);
+    },
+    message: 'Could not load the event.',
+    code: 'schedule.loadOneFailed',
+  );
 
   @override
   Future<void> createEntry(ScheduleEntry entry) => guardDatabase(
     () => _dataSource.insert(ScheduleMapper.toInsert(entry)),
-    message: 'Could not save the event.',
+    message: _saveEventMessage,
+    code: _saveEventCode,
     duplicateMessage: 'An event with this id already exists.',
+    duplicateCode: 'schedule.duplicateId',
   );
 
   @override
-  Future<void> updateEntry(ScheduleEntry entry) => guardDatabase(() async {
-    final updated = await _dataSource.update(
-      entry.id,
-      ScheduleMapper.toContentUpdate(entry),
-    );
-    if (updated == 0) throw _notFound;
-  }, message: 'Could not save the event.');
+  Future<void> updateEntry(ScheduleEntry entry) => guardDatabase(
+    () async {
+      final updated = await _dataSource.update(
+        entry.id,
+        ScheduleMapper.toContentUpdate(entry),
+      );
+      if (updated == 0) throw _notFound;
+    },
+    message: _saveEventMessage,
+    code: _saveEventCode,
+  );
 
   @override
-  Future<void> deactivateEntry(String id, DateTime updatedAt) =>
-      guardDatabase(() async {
-        final updated = await _dataSource.update(
-          id,
-          ScheduleMapper.toDeactivate(updatedAt),
-        );
-        if (updated == 0) throw _notFound;
-      }, message: 'Could not remove the event.');
+  Future<void> deactivateEntry(String id, DateTime updatedAt) => guardDatabase(
+    () async {
+      final updated = await _dataSource.update(
+        id,
+        ScheduleMapper.toDeactivate(updatedAt),
+      );
+      if (updated == 0) throw _notFound;
+    },
+    message: 'Could not remove the event.',
+    code: 'schedule.removeFailed',
+  );
 }

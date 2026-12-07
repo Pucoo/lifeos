@@ -1,6 +1,10 @@
 /// Light, dark or follow the system setting.
 enum AppThemeMode { system, light, dark }
 
+/// The app language. [system] follows the device language and falls back to
+/// English when the device language is not supported.
+enum AppLanguage { system, en, vi }
+
 /// Minutes in a day. Valid minutes of day are `0 .. minutesInDay - 1`.
 const minutesInDay = 24 * 60;
 
@@ -15,6 +19,7 @@ const _unset = Object();
 class AppSettings {
   const AppSettings({
     this.themeMode = AppThemeMode.system,
+    this.language = AppLanguage.system,
     this.quietHoursStartMinute = 23 * 60,
     this.quietHoursEndMinute = 6 * 60,
     this.wrapUpReminderMinute,
@@ -33,6 +38,8 @@ class AppSettings {
   static const defaultWeeklyReviewMinute = 19 * 60 + 15;
 
   final AppThemeMode themeMode;
+
+  final AppLanguage language;
 
   /// Reminders are not shown from [quietHoursStartMinute] (inclusive) to
   /// [quietHoursEndMinute] (exclusive). The range can cross midnight. Equal
@@ -64,6 +71,7 @@ class AppSettings {
 
   AppSettings copyWith({
     AppThemeMode? themeMode,
+    AppLanguage? language,
     int? quietHoursStartMinute,
     int? quietHoursEndMinute,
     Object? wrapUpReminderMinute = _unset,
@@ -73,6 +81,7 @@ class AppSettings {
     bool? hideNotificationText,
   }) => AppSettings(
     themeMode: themeMode ?? this.themeMode,
+    language: language ?? this.language,
     quietHoursStartMinute: quietHoursStartMinute ?? this.quietHoursStartMinute,
     quietHoursEndMinute: quietHoursEndMinute ?? this.quietHoursEndMinute,
     wrapUpReminderMinute: identical(wrapUpReminderMinute, _unset)
@@ -92,6 +101,7 @@ class AppSettings {
   bool operator ==(Object other) =>
       other is AppSettings &&
       other.themeMode == themeMode &&
+      other.language == language &&
       other.quietHoursStartMinute == quietHoursStartMinute &&
       other.quietHoursEndMinute == quietHoursEndMinute &&
       other.wrapUpReminderMinute == wrapUpReminderMinute &&
@@ -103,6 +113,7 @@ class AppSettings {
   @override
   int get hashCode => Object.hash(
     themeMode,
+    language,
     quietHoursStartMinute,
     quietHoursEndMinute,
     wrapUpReminderMinute,

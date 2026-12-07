@@ -7,6 +7,8 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router.dart';
 import '../../../../core/time/clock_provider.dart';
 import '../../../../core/time/local_day.dart';
+import '../../../../l10n/failure_text.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../../shared/theme/app_spacing.dart';
 import '../../../../shared/widgets/state_views.dart';
 import '../../../capture/domain/entities/capture.dart';
@@ -67,33 +69,43 @@ class _DailyWrapUpScreenState extends ConsumerState<DailyWrapUpScreen> {
         .saveNote(_today, _note.text);
     if (failure != null) {
       _dirty = true;
-      messenger?.showSnackBar(SnackBar(content: Text(failure.message)));
+      if (!mounted) return;
+      messenger?.showSnackBar(
+        SnackBar(content: Text(context.failureMessage(failure))),
+      );
     }
   }
 
   Future<void> _moveToTomorrow(Task task) async {
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
     final failure = await ref
         .read(taskActionsProvider.notifier)
         .reschedule(task.id, _tomorrow);
+    if (!mounted) return;
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(content: Text(failure?.message ?? 'Moved to tomorrow')),
+        SnackBar(
+          content: Text(
+            failure == null
+                ? l10n.reviewMovedToTomorrow
+                : context.failureMessage(failure),
+          ),
+        ),
       );
   }
 
   Future<void> _togglePriority(List<String> current, String taskId) async {
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
     final next = [...current];
     if (!next.remove(taskId)) {
       if (next.length >= maxDailyPriorities) {
         messenger
           ..hideCurrentSnackBar()
           ..showSnackBar(
-            const SnackBar(
-              content: Text('Pick up to $maxDailyPriorities priorities.'),
-            ),
+            SnackBar(content: Text(l10n.reviewPickLimit(maxDailyPriorities))),
           );
         return;
       }
@@ -103,14 +115,18 @@ class _DailyWrapUpScreenState extends ConsumerState<DailyWrapUpScreen> {
         .read(dailyReviewActionsProvider.notifier)
         .setPriorities(_tomorrow, next);
     if (failure != null) {
+      if (!mounted) return;
       messenger
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(failure.message)));
+        ..showSnackBar(
+          SnackBar(content: Text(context.failureMessage(failure))),
+        );
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final note = ref.watch(dailyNoteProvider(_today));
     if (!_noteLoaded && note.hasValue) {
       _noteLoaded = true;
@@ -120,7 +136,7 @@ class _DailyWrapUpScreenState extends ConsumerState<DailyWrapUpScreen> {
     return PopScope(
       onPopInvokedWithResult: (_, _) => _saveNote(),
       child: Scaffold(
-        appBar: AppBar(title: const Text('Daily wrap-up')),
+        appBar: AppBar(title: Text(l10n.reviewDailyWrapUpTitle)),
         body: ListView(
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.m,
@@ -130,7 +146,7 @@ class _DailyWrapUpScreenState extends ConsumerState<DailyWrapUpScreen> {
           ),
           children: [
             Text(
-              'A few minutes to close the day. Skip anything you like.',
+              l10n.reviewWrapUpIntro,
               style: Theme.of(context).textTheme.bodyMedium,
             ),
             const SizedBox(height: AppSpacing.m),
@@ -141,7 +157,7 @@ class _DailyWrapUpScreenState extends ConsumerState<DailyWrapUpScreen> {
             const _InboxSummary(),
             const SizedBox(height: AppSpacing.m),
             ReviewSectionCard(
-              title: 'A note about today',
+              title: l10n.reviewWrapUpNoteTitle,
               child: note.hasError
                   ? ErrorView(
                       error: note.error!,
@@ -153,9 +169,9 @@ class _DailyWrapUpScreenState extends ConsumerState<DailyWrapUpScreen> {
                       minLines: 2,
                       maxLines: 6,
                       textCapitalization: TextCapitalization.sentences,
-                      decoration: const InputDecoration(
-                        hintText: 'Optional',
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        hintText: l10n.reviewWrapUpNoteHint,
+                        border: const OutlineInputBorder(),
                       ),
                       onChanged: _onNoteChanged,
                     ),
@@ -168,7 +184,7 @@ class _DailyWrapUpScreenState extends ConsumerState<DailyWrapUpScreen> {
                 await _saveNote();
                 if (context.mounted) context.pop();
               },
-              child: const Text('Done'),
+              child: Text(l10n.commonDone),
             ),
           ],
         ),
@@ -187,13 +203,13 @@ class _DoneToday extends ConsumerWidget {
     final provider = tasksCompletedOnProvider(today);
     final done = ref.watch(provider);
     return ReviewSectionCard(
-      title: 'Done today',
+      title: context.l10n.reviewDoneTodayTitle,
       child: done.when(
         loading: () => const LoadingView(),
         error: (error, _) =>
             ErrorView(error: error, onRetry: () => ref.invalidate(provider)),
         data: (tasks) => tasks.isEmpty
-            ? const Text('Nothing marked done today. That is fine.')
+            ? Text(context.l10n.reviewNothingDoneToday)
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -220,9 +236,10 @@ class _StillOpen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = tasksProvider(null);
     final tasks = ref.watch(provider);
+    final l10n = context.l10n;
     final localizations = MaterialLocalizations.of(context);
     return ReviewSectionCard(
-      title: 'Still open',
+      title: l10n.reviewStillOpenTitle,
       child: tasks.when(
         loading: () => const LoadingView(),
         error: (error, _) =>
@@ -238,7 +255,7 @@ class _StillOpen extends ConsumerWidget {
               )
               .toList();
           if (open.isEmpty) {
-            return const Text('Nothing due today is left open.');
+            return Text(l10n.reviewNothingOpenToday);
           }
           return Column(
             children: [
@@ -249,12 +266,14 @@ class _StillOpen extends ConsumerWidget {
                   title: Text(task.title),
                   subtitle: Text(
                     task.dueDate == today
-                        ? 'Due today'
-                        : 'Due ${localizations.formatMediumDate(task.dueDate!)}',
+                        ? l10n.reviewDueToday
+                        : l10n.reviewDueOn(
+                            localizations.formatMediumDate(task.dueDate!),
+                          ),
                   ),
                   trailing: TextButton(
                     onPressed: () => onMove(task),
-                    child: const Text('Tomorrow'),
+                    child: Text(l10n.reviewTomorrowButton),
                   ),
                 ),
             ],
@@ -270,26 +289,25 @@ class _InboxSummary extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final count =
         ref.watch(capturesProvider(CaptureStatus.inbox)).valueOrNull?.length ??
         0;
     return ReviewSectionCard(
-      title: 'Inbox',
+      title: l10n.captureInboxTitle,
       child: Row(
         children: [
           Expanded(
             child: Text(
               count == 0
-                  ? 'Nothing waiting in the Inbox.'
-                  : count == 1
-                  ? '1 capture is waiting.'
-                  : '$count captures are waiting.',
+                  ? l10n.reviewInboxEmpty
+                  : l10n.reviewInboxWaiting(count),
             ),
           ),
           if (count > 0)
             TextButton(
               onPressed: () => context.push(AppRoutes.inbox),
-              child: const Text('Open Inbox'),
+              child: Text(l10n.reviewOpenInbox),
             ),
         ],
       ),
@@ -308,13 +326,16 @@ class _TomorrowPriorities extends ConsumerWidget {
     final ids = ref.watch(priorityTaskIdsProvider(tomorrow));
     final tasks = ref.watch(tasksProvider(null));
     return ReviewSectionCard(
-      title: "Tomorrow's priorities",
-      subtitle: 'Pick up to $maxDailyPriorities. They show first on Today.',
-      child: _content(ref, ids, tasks),
+      title: context.l10n.reviewTomorrowPrioritiesTitle,
+      subtitle: context.l10n.reviewTomorrowPrioritiesSubtitle(
+        maxDailyPriorities,
+      ),
+      child: _content(context, ref, ids, tasks),
     );
   }
 
   Widget _content(
+    BuildContext context,
     WidgetRef ref,
     AsyncValue<List<String>> ids,
     AsyncValue<List<Task>> tasks,
@@ -337,7 +358,7 @@ class _TomorrowPriorities extends ConsumerWidget {
               t.status == TaskStatus.todo || t.status == TaskStatus.inProgress,
         )
         .toList();
-    if (open.isEmpty) return const Text('No open tasks to pick from.');
+    if (open.isEmpty) return Text(context.l10n.reviewNoOpenTasksToPick);
     return Column(
       children: [
         for (final task in open)

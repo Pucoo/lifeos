@@ -9,11 +9,16 @@ const captureMaxLength = 1000;
 String normalizeCaptureContent(String raw) {
   final content = raw.trim();
   if (content.isEmpty) {
-    throw const ValidationFailure('Write something to capture.');
+    throw const ValidationFailure(
+      'Write something to capture.',
+      code: 'capture.contentRequired',
+    );
   }
   if (content.length > captureMaxLength) {
     throw const ValidationFailure(
       'A capture can be at most $captureMaxLength characters.',
+      code: 'capture.contentTooLong',
+      args: {'max': captureMaxLength},
     );
   }
   return content;

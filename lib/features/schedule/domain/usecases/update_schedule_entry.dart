@@ -19,6 +19,7 @@ class UpdateScheduleEntry {
     if (!existing.isActive) {
       throw const ValidationFailure(
         'This event was removed and cannot be edited.',
+        code: 'schedule.removedNotEditable',
       );
     }
     final content = input.normalized();

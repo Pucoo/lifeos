@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router.dart';
 import '../../../../core/failures/failure.dart';
+import '../../../../l10n/failure_text.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../../shared/formatting/weekday_names.dart';
 import '../../../../shared/widgets/state_views.dart';
 import '../../domain/entities/habit.dart';
@@ -37,8 +39,8 @@ class HabitFormScreen extends ConsumerWidget {
         child: error is NotFoundFailure
             ? EmptyView(
                 icon: Icons.search_off,
-                title: 'Habit not found',
-                message: error.message,
+                title: context.l10n.habitsNotFoundTitle,
+                message: context.failureMessage(error),
               )
             : ErrorView(
                 error: error,
@@ -51,7 +53,7 @@ class HabitFormScreen extends ConsumerWidget {
               child: EmptyView(
                 icon: Icons.self_improvement,
                 title: habit.name,
-                message: 'This habit was removed.',
+                message: context.l10n.habitsRemovedMessage,
               ),
             ),
     );
@@ -74,7 +76,7 @@ class _Placeholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Edit habit')),
+      appBar: AppBar(title: Text(context.l10n.habitsEditHabit)),
       body: child,
     );
   }
@@ -122,7 +124,7 @@ class _HabitFormState extends ConsumerState<_HabitForm> {
       normalizeHabitWeekdays(_weekdays);
       return null;
     } on ValidationFailure catch (failure) {
-      return failure.message;
+      return context.failureMessage(failure);
     }
   }
 
@@ -180,11 +182,15 @@ class _HabitFormState extends ConsumerState<_HabitForm> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(_isEditing ? 'Edit habit' : 'New habit'),
+        title: Text(
+          _isEditing
+              ? context.l10n.habitsEditHabit
+              : context.l10n.habitsNewHabit,
+        ),
         actions: [
           if (habit != null)
             IconButton(
-              tooltip: 'Remove',
+              tooltip: context.l10n.habitsRemove,
               icon: const Icon(Icons.delete_outline),
               onPressed: _saving ? null : () => _remove(habit),
             ),
@@ -203,13 +209,15 @@ class _HabitFormState extends ConsumerState<_HabitForm> {
                   autofocus: !_isEditing,
                   textCapitalization: TextCapitalization.sentences,
                   maxLength: habitNameMaxLength,
-                  decoration: const InputDecoration(labelText: 'Name'),
+                  decoration: InputDecoration(
+                    labelText: context.l10n.habitsFieldName,
+                  ),
                   validator: (value) {
                     try {
                       normalizeHabitName(value ?? '');
                       return null;
                     } on ValidationFailure catch (failure) {
-                      return failure.message;
+                      return context.failureMessage(failure);
                     }
                   },
                 ),
@@ -219,10 +227,15 @@ class _HabitFormState extends ConsumerState<_HabitForm> {
                   minLines: 2,
                   maxLines: 5,
                   textCapitalization: TextCapitalization.sentences,
-                  decoration: const InputDecoration(labelText: 'Description'),
+                  decoration: InputDecoration(
+                    labelText: context.l10n.habitsFieldDescription,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.m),
-                Text('Repeats on', style: theme.textTheme.labelLarge),
+                Text(
+                  context.l10n.habitsRepeatsOn,
+                  style: theme.textTheme.labelLarge,
+                ),
                 const SizedBox(height: AppSpacing.s),
                 Wrap(
                   spacing: 8,
@@ -230,7 +243,7 @@ class _HabitFormState extends ConsumerState<_HabitForm> {
                   children: [
                     for (var day = 1; day <= 7; day++)
                       FilterChip(
-                        label: Text(weekdayName(day)),
+                        label: Text(weekdayName(day, context.localeName)),
                         selected: _weekdays.contains(day),
                         onSelected: (selected) => setState(() {
                           if (selected) {
@@ -246,7 +259,7 @@ class _HabitFormState extends ConsumerState<_HabitForm> {
                   padding: const EdgeInsets.only(top: AppSpacing.s),
                   child: weekdaysError == null
                       ? Text(
-                          formatHabitWeekdays(_weekdays),
+                          formatHabitWeekdays(context, _weekdays),
                           style: theme.textTheme.bodySmall,
                         )
                       : Text(
@@ -259,7 +272,7 @@ class _HabitFormState extends ConsumerState<_HabitForm> {
                 const SizedBox(height: AppSpacing.l),
                 FilledButton(
                   onPressed: _saving ? null : _save,
-                  child: const Text('Save'),
+                  child: Text(context.l10n.commonSave),
                 ),
               ],
             ),

@@ -14,6 +14,7 @@ class SettingsRepositoryImpl implements SettingsRepository {
   Stream<AppSettings> watchSettings() => guardDatabaseStream(
     _dataSource.watchAll().map(SettingsMapper.fromRows),
     message: 'Could not load the settings.',
+    code: 'settings.loadFailed',
   );
 
   @override
@@ -21,5 +22,6 @@ class SettingsRepositoryImpl implements SettingsRepository {
       guardDatabase(
         () => _dataSource.upsertAll(SettingsMapper.toRows(settings, updatedAt)),
         message: 'Could not save the settings.',
+        code: 'settings.saveFailed',
       );
 }

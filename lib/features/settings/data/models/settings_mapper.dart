@@ -8,6 +8,7 @@ import '../../domain/entities/app_settings.dart';
 /// of day or `off`.
 abstract final class SettingsMapper {
   static const themeMode = 'themeMode';
+  static const language = 'language';
   static const quietHoursStart = 'quietHoursStart';
   static const quietHoursEnd = 'quietHoursEnd';
   static const wrapUpReminder = 'wrapUpReminder';
@@ -37,6 +38,7 @@ abstract final class SettingsMapper {
     return AppSettings(
       themeMode:
           AppThemeMode.values.asNameMap()[values[themeMode]] ?? d.themeMode,
+      language: AppLanguage.values.asNameMap()[values[language]] ?? d.language,
       quietHoursStartMinute:
           _minute(values[quietHoursStart]) ?? d.quietHoursStartMinute,
       quietHoursEndMinute:
@@ -71,6 +73,7 @@ abstract final class SettingsMapper {
     String reminder(int? minute) => minute?.toString() ?? _off;
     final values = {
       themeMode: settings.themeMode.name,
+      language: settings.language.name,
       quietHoursStart: '${settings.quietHoursStartMinute}',
       quietHoursEnd: '${settings.quietHoursEndMinute}',
       wrapUpReminder: reminder(settings.wrapUpReminderMinute),

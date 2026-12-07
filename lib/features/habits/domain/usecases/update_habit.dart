@@ -19,6 +19,7 @@ class UpdateHabit {
     if (!existing.isActive) {
       throw const ValidationFailure(
         'This habit was removed and cannot be edited.',
+        code: 'habit.removedNotEditable',
       );
     }
     final content = input.normalized();

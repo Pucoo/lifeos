@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router.dart';
+import '../../../../l10n/failure_text.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../../shared/theme/app_spacing.dart';
 import '../../../../shared/widgets/state_views.dart';
 import '../../../backup/presentation/widgets/backup_section.dart';
@@ -18,7 +20,7 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Settings')),
+      appBar: AppBar(title: Text(context.l10n.settingsTitle)),
       body: settings.when(
         loading: () => const LoadingView(),
         error: (error, _) => ErrorView(
@@ -73,23 +75,61 @@ class _SettingsList extends ConsumerWidget {
     if (failure != null && context.mounted) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(failure.message)));
+        ..showSnackBar(
+          SnackBar(content: Text(context.failureMessage(failure))),
+        );
     }
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     return ListView(
       padding: const EdgeInsets.only(bottom: AppSpacing.l),
       children: [
-        const SettingsHeader('Appearance'),
+        SettingsHeader(l10n.languageTitle),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.m),
+          child: SegmentedButton<AppLanguage>(
+            segments: [
+              ButtonSegment(
+                value: AppLanguage.system,
+                label: Text(l10n.languageSystem),
+              ),
+              ButtonSegment(
+                value: AppLanguage.en,
+                label: Text(l10n.languageEnglish),
+              ),
+              ButtonSegment(
+                value: AppLanguage.vi,
+                label: Text(l10n.languageVietnamese),
+              ),
+            ],
+            selected: {settings.language},
+            onSelectionChanged: (selected) => _change(
+              context,
+              ref,
+              (s) => s.copyWith(language: selected.single),
+            ),
+          ),
+        ),
+        SettingsHeader(l10n.settingsAppearance),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.m),
           child: SegmentedButton<AppThemeMode>(
-            segments: const [
-              ButtonSegment(value: AppThemeMode.system, label: Text('System')),
-              ButtonSegment(value: AppThemeMode.light, label: Text('Light')),
-              ButtonSegment(value: AppThemeMode.dark, label: Text('Dark')),
+            segments: [
+              ButtonSegment(
+                value: AppThemeMode.system,
+                label: Text(l10n.settingsThemeSystem),
+              ),
+              ButtonSegment(
+                value: AppThemeMode.light,
+                label: Text(l10n.settingsThemeLight),
+              ),
+              ButtonSegment(
+                value: AppThemeMode.dark,
+                label: Text(l10n.settingsThemeDark),
+              ),
             ],
             selected: {settings.themeMode},
             onSelectionChanged: (selected) => _change(
@@ -99,9 +139,9 @@ class _SettingsList extends ConsumerWidget {
             ),
           ),
         ),
-        const SettingsHeader('Reviews'),
+        SettingsHeader(l10n.settingsReviews),
         ListTile(
-          title: const Text('Rolling review covers'),
+          title: Text(l10n.settingsRollingReviewCovers),
           trailing: DropdownButton<int>(
             value: settings.rollingReviewDays,
             items: [
@@ -110,7 +150,10 @@ class _SettingsList extends ConsumerWidget {
                 days <= rollingReviewMaxDays;
                 days++
               )
-                DropdownMenuItem(value: days, child: Text('$days days')),
+                DropdownMenuItem(
+                  value: days,
+                  child: Text(l10n.settingsDaysCount(days)),
+                ),
             ],
             onChanged: (days) {
               if (days != null) {
@@ -123,15 +166,15 @@ class _SettingsList extends ConsumerWidget {
             },
           ),
         ),
-        const SettingsHeader('Reminders'),
+        SettingsHeader(l10n.settingsReminders),
         ListTile(
           leading: const Icon(Icons.notifications_outlined),
-          title: const Text('Reminders and quiet hours'),
-          subtitle: const Text('Review reminders, quiet hours, privacy'),
+          title: Text(l10n.settingsRemindersTileTitle),
+          subtitle: Text(l10n.settingsRemindersTileSubtitle),
           trailing: const Icon(Icons.chevron_right),
           onTap: () => context.push(AppRoutes.reminderSettings),
         ),
-        const SettingsHeader('Data'),
+        SettingsHeader(l10n.settingsData),
         const BackupSection(),
       ],
     );

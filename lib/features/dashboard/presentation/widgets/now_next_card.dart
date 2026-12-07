@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/time/clock_provider.dart';
 import '../../../../core/time/local_day.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../schedule/presentation/providers/schedule_providers.dart';
 import '../../../schedule/presentation/widgets/schedule_formatting.dart';
 import '../../domain/entities/now_next.dart';
@@ -49,10 +50,8 @@ class _NowNextCardState extends ConsumerState<NowNextCard> {
       return Card(
         child: ListTile(
           leading: const Icon(Icons.nightlight_outlined),
-          title: const Text('Nothing else on the schedule today'),
-          subtitle: value.isEmpty
-              ? null
-              : const Text('The rest of the day is yours.'),
+          title: Text(context.l10n.todayNothingElse),
+          subtitle: value.isEmpty ? null : Text(context.l10n.todayRestOfDay),
         ),
       );
     }
@@ -67,7 +66,11 @@ class _NowNextCardState extends ConsumerState<NowNextCard> {
           isNow ? Icons.play_circle_outline : Icons.schedule,
           color: theme.colorScheme.primary,
         ),
-        title: Text(isNow ? 'Now: ${entry.title}' : 'Next: ${entry.title}'),
+        title: Text(
+          isNow
+              ? context.l10n.todayNowTitle(entry.title)
+              : context.l10n.todayNextTitle(entry.title),
+        ),
         subtitle: Text(time),
       ),
     );

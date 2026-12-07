@@ -69,11 +69,16 @@ class TaskInput {
 String normalizeTaskTitle(String raw) {
   final title = raw.trim();
   if (title.isEmpty) {
-    throw const ValidationFailure('Title is required.');
+    throw const ValidationFailure(
+      'Title is required.',
+      code: 'task.titleRequired',
+    );
   }
   if (title.length > taskTitleMaxLength) {
     throw const ValidationFailure(
       'Title must be at most $taskTitleMaxLength characters.',
+      code: 'task.titleTooLong',
+      args: {'max': taskTitleMaxLength},
     );
   }
   return title;
@@ -93,6 +98,8 @@ String? normalizeTaskArea(String? raw) {
   if (area.length > taskAreaMaxLength) {
     throw const ValidationFailure(
       'Area must be at most $taskAreaMaxLength characters.',
+      code: 'task.areaTooLong',
+      args: {'max': taskAreaMaxLength},
     );
   }
   return area;

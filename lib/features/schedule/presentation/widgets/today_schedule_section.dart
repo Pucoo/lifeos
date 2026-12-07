@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router.dart';
 import '../../../../core/time/clock_provider.dart';
 import '../../../../core/time/local_day.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/state_views.dart';
 import '../providers/schedule_providers.dart';
 import 'schedule_entry_tile.dart';
@@ -38,12 +39,12 @@ class TodayScheduleSection extends ConsumerWidget {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Text(
-                  "Today's schedule",
+                  context.l10n.scheduleTodaySectionTitle,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 TextButton(
                   onPressed: () => context.go(AppRoutes.schedule),
-                  child: const Text('View Schedule'),
+                  child: Text(context.l10n.scheduleViewSchedule),
                 ),
               ],
             ),
@@ -55,14 +56,14 @@ class TodayScheduleSection extends ConsumerWidget {
               onRetry: () => ref.invalidate(provider),
             ),
             data: (entries) => entries.isEmpty
-                ? const Padding(
-                    padding: EdgeInsets.fromLTRB(
+                ? Padding(
+                    padding: const EdgeInsets.fromLTRB(
                       AppSpacing.m,
                       AppSpacing.s,
                       AppSpacing.m,
                       AppSpacing.m,
                     ),
-                    child: Text('No events today.'),
+                    child: Text(context.l10n.scheduleNoEventsToday),
                   )
                 : Column(
                     children: [

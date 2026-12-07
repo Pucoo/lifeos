@@ -7,6 +7,8 @@ import '../../../../core/failures/failure.dart';
 import '../../../../core/time/clock_provider.dart';
 import '../../../../core/time/local_date_range.dart';
 import '../../../../core/time/local_day.dart';
+import '../../../../l10n/l10n.dart';
+import 'package:intl/intl.dart';
 import '../../../../shared/formatting/weekday_names.dart';
 import '../../../../shared/widgets/state_views.dart';
 import '../../../../shared/widgets/week_header.dart';
@@ -52,10 +54,10 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
     } else if (!habits.hasValue) {
       body = const LoadingView();
     } else if (habit == null) {
-      body = const EmptyView(
+      body = EmptyView(
         icon: Icons.search_off,
-        title: 'Habit not found',
-        message: 'It was removed or does not exist.',
+        title: context.l10n.habitsNotFoundTitle,
+        message: context.l10n.habitsNotFoundMessage,
       );
     } else {
       body = _HabitWeek(
@@ -67,11 +69,11 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(habit?.name ?? 'Habit'),
+        title: Text(habit?.name ?? context.l10n.habitsDetailFallbackTitle),
         actions: [
           if (habit != null)
             IconButton(
-              tooltip: 'Edit',
+              tooltip: context.l10n.commonEdit,
               icon: const Icon(Icons.edit_outlined),
               onPressed: () => context.push(AppRoutes.editHabit(habit.id)),
             ),
@@ -161,7 +163,8 @@ class _WeekDays extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final localizations = MaterialLocalizations.of(context);
+    final l10n = context.l10n;
+    final locale = context.localeName;
     final actions = ref.read(habitActionsProvider.notifier);
     final completion = calculateHabitCompletion(
       habit: habit,
@@ -186,14 +189,14 @@ class _WeekDays extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              formatHabitCompletion(completion),
+              formatHabitCompletion(context, completion),
               style: theme.textTheme.titleMedium,
             ),
             if (ratio != null) ...[
               const SizedBox(height: AppSpacing.s),
               LinearProgressIndicator(
                 value: ratio,
-                semanticsLabel: 'Weekly completion',
+                semanticsLabel: l10n.habitsWeeklyCompletionSemantic,
               ),
             ],
             if (habit.description != null) ...[
@@ -211,12 +214,12 @@ class _WeekDays extends ConsumerWidget {
       final status = statusByDate[day];
       final canLog = canLogHabitOn(habit, day, today);
       final subtitle = switch (status) {
-        HabitLogStatus.completed => 'Completed',
-        HabitLogStatus.skipped => 'Skipped',
-        null when day.isAfter(today) => 'Upcoming',
+        HabitLogStatus.completed => l10n.habitsStatusCompleted,
+        HabitLogStatus.skipped => l10n.habitsStatusSkipped,
+        null when day.isAfter(today) => l10n.habitsStatusUpcoming,
         null when day.isBefore(habit.startDate) =>
-          'Before the habit was created',
-        null => 'Not logged',
+          l10n.habitsStatusBeforeCreated,
+        null => l10n.habitsStatusNotLogged,
       };
       children.add(
         ListTile(
@@ -226,13 +229,13 @@ class _WeekDays extends ConsumerWidget {
             null => Icons.radio_button_unchecked,
           }),
           title: Text(
-            '${weekdayName(day.weekday)}, '
-            '${localizations.formatShortMonthDay(day)}',
+            '${weekdayName(day.weekday, locale)}, '
+            '${DateFormat.MMMd(locale).format(day)}',
           ),
           subtitle: Text(subtitle),
           trailing: canLog
               ? PopupMenuButton<_DayMenu>(
-                  tooltip: 'Log actions',
+                  tooltip: l10n.habitsLogActionsTooltip,
                   onSelected: (selected) => _run(context, () {
                     switch (selected) {
                       case _DayMenu.complete:
@@ -253,19 +256,19 @@ class _WeekDays extends ConsumerWidget {
                   }),
                   itemBuilder: (context) => [
                     if (status != HabitLogStatus.completed)
-                      const PopupMenuItem(
+                      PopupMenuItem(
                         value: _DayMenu.complete,
-                        child: Text('Mark as completed'),
+                        child: Text(l10n.habitsMarkCompleted),
                       ),
                     if (status != HabitLogStatus.skipped)
-                      const PopupMenuItem(
+                      PopupMenuItem(
                         value: _DayMenu.skip,
-                        child: Text('Mark as skipped'),
+                        child: Text(l10n.habitsMarkSkipped),
                       ),
                     if (status != null)
-                      const PopupMenuItem(
+                      PopupMenuItem(
                         value: _DayMenu.clear,
-                        child: Text('Clear'),
+                        child: Text(l10n.habitsClear),
                       ),
                   ],
                 )

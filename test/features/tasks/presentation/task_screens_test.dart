@@ -4,8 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/app/router.dart';
 import 'package:lifeos/core/failures/failure.dart';
+import 'package:lifeos/features/settings/domain/entities/app_settings.dart';
 import 'package:lifeos/features/tasks/domain/entities/task.dart';
 
+import '../../../support/app_harness.dart';
+import '../../settings/domain/fake_settings_repository.dart';
 import '../domain/fake_task_repository.dart';
 import 'task_test_app.dart';
 
@@ -162,6 +165,25 @@ void main() {
       await pumpTaskApp(tester, repository, location: AppRoutes.tasks);
 
       expect(find.text('No tasks yet'), findsOneWidget);
+    });
+
+    testWidgets('renders in Vietnamese', (tester) async {
+      repository.seed(
+        _task('a', title: 'Write report', priority: TaskPriority.high),
+      );
+      await pumpLifeOsApp(
+        tester,
+        tasks: repository,
+        settings: FakeSettingsRepository(
+          const AppSettings(language: AppLanguage.vi),
+        ),
+        location: AppRoutes.tasks,
+      );
+
+      expect(find.widgetWithText(AppBar, 'Việc cần làm'), findsOneWidget);
+      expect(find.widgetWithText(ChoiceChip, 'Đang mở'), findsOneWidget);
+      expect(find.text('Write report'), findsOneWidget);
+      expect(find.text('Ưu tiên Cao'), findsOneWidget);
     });
 
     testWidgets('hides archived tasks until the Archived filter is chosen', (

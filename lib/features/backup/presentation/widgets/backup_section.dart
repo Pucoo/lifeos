@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/failures/failure.dart';
+import '../../../../l10n/failure_text.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../../shared/theme/app_spacing.dart';
 import '../../domain/repositories/backup_repository.dart';
 import '../providers/backup_providers.dart';
@@ -23,9 +25,9 @@ class BackupSection extends ConsumerWidget {
         .export(onDone: (value) => saved = value);
     if (!context.mounted) return;
     if (failure != null) {
-      _showMessage(context, failure.message);
+      _showMessage(context, context.failureMessage(failure));
     } else if (saved) {
-      _showMessage(context, 'Backup saved.');
+      _showMessage(context, context.l10n.backupSaved);
     }
   }
 
@@ -35,7 +37,7 @@ class BackupSection extends ConsumerWidget {
     Failure? failure = await actions.pick(onPicked: (c) => candidate = c);
     if (!context.mounted) return;
     if (failure != null) {
-      _showMessage(context, failure.message);
+      _showMessage(context, context.failureMessage(failure));
       return;
     }
     final picked = candidate;
@@ -43,19 +45,16 @@ class BackupSection extends ConsumerWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Restore this backup?'),
-        content: const Text(
-          'Your current data will be replaced by the backup. A copy of the '
-          'current data is kept on the device first.',
-        ),
+        title: Text(context.l10n.backupRestoreDialogTitle),
+        content: Text(context.l10n.backupRestoreDialogBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Restore'),
+            child: Text(context.l10n.backupRestoreConfirm),
           ),
         ],
       ),
@@ -63,7 +62,12 @@ class BackupSection extends ConsumerWidget {
     if (confirmed != true) return;
     failure = await actions.restore(picked);
     if (!context.mounted) return;
-    _showMessage(context, failure?.message ?? 'Backup restored.');
+    _showMessage(
+      context,
+      failure == null
+          ? context.l10n.backupRestored
+          : context.failureMessage(failure),
+    );
   }
 
   @override
@@ -73,24 +77,21 @@ class BackupSection extends ConsumerWidget {
       children: [
         ListTile(
           leading: const Icon(Icons.save_alt),
-          title: const Text('Export backup'),
-          subtitle: const Text('Save a copy of all your data to a file.'),
+          title: Text(context.l10n.backupExportTitle),
+          subtitle: Text(context.l10n.backupExportSubtitle),
           enabled: !busy,
           onTap: () => _export(context, ref),
         ),
         ListTile(
           leading: const Icon(Icons.restore),
-          title: const Text('Restore backup'),
-          subtitle: const Text('Replace your data with a backup file.'),
+          title: Text(context.l10n.backupRestoreTitle),
+          subtitle: Text(context.l10n.backupRestoreSubtitle),
           enabled: !busy,
           onTap: () => _restore(context, ref),
         ),
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: AppSpacing.m),
-          child: Text(
-            'Backups stay where you save them. LifeOS does not upload them '
-            'anywhere. Keep a recent copy outside the phone.',
-          ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.m),
+          child: Text(context.l10n.backupPrivacyNote),
         ),
       ],
     );

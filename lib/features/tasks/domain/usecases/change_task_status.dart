@@ -22,11 +22,17 @@ class ChangeTaskStatus {
   Future<Task> _apply(Task existing, TaskStatus status) async {
     final from = existing.status;
     if (from == status) {
-      throw ValidationFailure('This task is already ${status.label}.');
+      throw ValidationFailure(
+        'This task is already ${status.label}.',
+        code: 'task.alreadyInStatus',
+        args: {'status': status.name},
+      );
     }
     if (!canChangeTaskStatus(from, status)) {
       throw ValidationFailure(
         'A task cannot move from ${from.label} to ${status.label}.',
+        code: 'task.statusChangeNotAllowed',
+        args: {'from': from.name, 'to': status.name},
       );
     }
 
@@ -80,7 +86,10 @@ class RestoreTask {
   Future<Task> call(String id) async {
     final existing = await _repository.getTask(id);
     if (!existing.isArchived) {
-      throw const ValidationFailure('Only archived tasks can be restored.');
+      throw const ValidationFailure(
+        'Only archived tasks can be restored.',
+        code: 'task.onlyArchivedRestorable',
+      );
     }
     return _changeStatus._apply(existing, TaskStatus.todo);
   }

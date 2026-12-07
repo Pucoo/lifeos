@@ -17,7 +17,10 @@ abstract final class ReviewMapper {
   static WeeklyReview fromRow(db.WeeklyReview row) {
     final weekStart = parseLocalDate(row.weekStartLocal);
     if (weekStart == null) {
-      throw const DatabaseFailure('A saved weekly review has an invalid date.');
+      throw const DatabaseFailure(
+        'A saved weekly review has an invalid date.',
+        code: 'review.storedWeekDateInvalid',
+      );
     }
     return WeeklyReview(
       id: row.id,

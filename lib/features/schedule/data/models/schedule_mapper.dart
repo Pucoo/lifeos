@@ -18,7 +18,10 @@ abstract final class ScheduleMapper {
       DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true);
 
   static ScheduleEntry fromRow(db.ScheduleEntry row) {
-    const broken = DatabaseFailure('A saved event is not valid.');
+    const broken = DatabaseFailure(
+      'A saved event is not valid.',
+      code: 'schedule.storedEntryInvalid',
+    );
     final kind = row.isRecurring
         ? ScheduleKind.recurring
         : ScheduleKind.oneTime;

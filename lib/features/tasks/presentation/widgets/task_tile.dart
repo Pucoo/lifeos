@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router.dart';
 import '../../../../core/failures/failure.dart';
 import '../../../../core/time/clock_provider.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/state_views.dart';
 import '../../domain/entities/task.dart';
 import '../../domain/entities/task_rules.dart';
@@ -48,8 +49,8 @@ class TaskTile extends ConsumerWidget {
           : Checkbox(
               value: _isDone,
               semanticLabel: _isDone
-                  ? 'Mark ${task.title} as to do'
-                  : 'Mark ${task.title} as done',
+                  ? context.l10n.tasksCheckboxMarkTodo(task.title)
+                  : context.l10n.tasksCheckboxMarkDone(task.title),
               onChanged: (_) => _run(
                 context,
                 () => actions.changeStatus(
@@ -71,16 +72,21 @@ class TaskTile extends ConsumerWidget {
               style: overdue ? TextStyle(color: theme.colorScheme.error) : null,
             ),
       trailing: PopupMenuButton<_TileAction>(
-        tooltip: 'Task actions',
+        tooltip: context.l10n.tasksActionsTooltip,
         onSelected: (selected) => _onMenuSelected(context, actions, selected),
         itemBuilder: (context) => [
           if (!task.isArchived)
-            const PopupMenuItem(value: _EditAction(), child: Text('Edit')),
+            PopupMenuItem(
+              value: const _EditAction(),
+              child: Text(context.l10n.commonEdit),
+            ),
           for (final status in TaskStatus.values)
             if (taskStatusTransitions[task.status]!.contains(status))
               PopupMenuItem(
                 value: _StatusAction(status),
-                child: Text(taskStatusActionLabel(task.status, status)),
+                child: Text(
+                  taskStatusActionLabel(context.l10n, task.status, status),
+                ),
               ),
         ],
       ),
@@ -110,18 +116,20 @@ class TaskTile extends ConsumerWidget {
   }
 
   String? _subtitle(BuildContext context, DateTime now, bool overdue) {
+    final l10n = context.l10n;
     final dueDate = task.dueDate;
     final area = task.area;
     final parts = [
       if (task.status == TaskStatus.inProgress ||
           task.status == TaskStatus.archived)
-        task.status.label,
+        task.status.text(l10n),
       if (area != null) formatTaskArea(area),
       if (dueDate != null)
-        '${overdue ? 'Overdue' : 'Due'} '
-            '${formatTaskDate(context, dueDate, now)}',
+        overdue
+            ? l10n.tasksOverdueOn(formatTaskDate(context, dueDate, now))
+            : l10n.tasksDueOn(formatTaskDate(context, dueDate, now)),
       if (task.priority != TaskPriority.medium)
-        '${task.priority.label} priority',
+        l10n.tasksPriorityLabel(task.priority.text(l10n)),
     ];
     return parts.isEmpty ? null : parts.join(' · ');
   }

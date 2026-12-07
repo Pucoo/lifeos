@@ -1,0 +1,18 @@
+{
+  "commonSave": "Lưu",
+  "commonCancel": "Hủy",
+  "commonDelete": "Xóa",
+  "commonEdit": "Sửa",
+  "commonRetry": "Thử lại",
+  "commonClose": "Đóng",
+  "commonDone": "Xong",
+  "commonAdd": "Thêm",
+  "commonOk": "OK",
+  "commonUndo": "Hoàn tác",
+  "commonLoading": "Đang tải…",
+  "commonSomethingWentWrong": "Đã xảy ra lỗi.",
+  "languageTitle": "Ngôn ngữ",
+  "languageSystem": "Theo hệ thống",
+  "languageEnglish": "English",
+  "languageVietnamese": "Tiếng Việt"
+}

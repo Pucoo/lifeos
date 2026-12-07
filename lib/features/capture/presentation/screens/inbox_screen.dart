@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router.dart';
 import '../../../../core/failures/failure.dart';
+import '../../../../l10n/failure_text.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../../shared/theme/app_spacing.dart';
 import '../../../../shared/widgets/state_views.dart';
 import '../../domain/entities/capture.dart';
@@ -27,27 +29,27 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
     final captures = ref.watch(provider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Inbox')),
+      appBar: AppBar(title: Text(context.l10n.captureInboxTitle)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push(AppRoutes.capture),
         icon: const Icon(Icons.bolt_outlined),
-        label: const Text('Capture'),
+        label: Text(context.l10n.captureFabLabel),
       ),
       body: Column(
         children: [
           Padding(
             padding: const EdgeInsets.all(AppSpacing.s),
             child: SegmentedButton<CaptureStatus>(
-              segments: const [
+              segments: [
                 ButtonSegment(
                   value: CaptureStatus.inbox,
-                  icon: Icon(Icons.inbox_outlined),
-                  label: Text('Inbox'),
+                  icon: const Icon(Icons.inbox_outlined),
+                  label: Text(context.l10n.captureInboxTitle),
                 ),
                 ButtonSegment(
                   value: CaptureStatus.note,
-                  icon: Icon(Icons.sticky_note_2_outlined),
-                  label: Text('Notes'),
+                  icon: const Icon(Icons.sticky_note_2_outlined),
+                  label: Text(context.l10n.captureNotesTitle),
                 ),
               ],
               selected: {_status},
@@ -68,11 +70,11 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
                           ? Icons.inbox_outlined
                           : Icons.sticky_note_2_outlined,
                       title: _status == CaptureStatus.inbox
-                          ? 'Inbox is empty'
-                          : 'No notes',
+                          ? context.l10n.captureInboxEmptyTitle
+                          : context.l10n.captureNotesEmptyTitle,
                       message: _status == CaptureStatus.inbox
-                          ? 'Captured items wait here until you process them.'
-                          : 'Captures you keep as notes appear here.',
+                          ? context.l10n.captureInboxEmptyMessage
+                          : context.l10n.captureNotesEmptyMessage,
                     )
                   : ListView.separated(
                       padding: const EdgeInsets.only(
@@ -109,6 +111,7 @@ class CaptureTile extends ConsumerWidget {
     final actions = ref.read(captureActionsProvider.notifier);
     final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
+    final l10n = context.l10n;
     Failure? failure;
     switch (action) {
       case _CaptureAction.toTask:
@@ -118,9 +121,9 @@ class CaptureTile extends ConsumerWidget {
             ..hideCurrentSnackBar()
             ..showSnackBar(
               SnackBar(
-                content: const Text('Task created'),
+                content: Text(l10n.captureTaskCreated),
                 action: SnackBarAction(
-                  label: 'Edit',
+                  label: l10n.commonEdit,
                   onPressed: () => router.push(AppRoutes.editTask(task.id)),
                 ),
               ),
@@ -134,16 +137,16 @@ class CaptureTile extends ConsumerWidget {
         final confirmed = await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('Delete capture?'),
-            content: const Text('This cannot be undone.'),
+            title: Text(l10n.captureDeleteTitle),
+            content: Text(l10n.captureDeleteMessage),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(context).pop(false),
-                child: const Text('Cancel'),
+                child: Text(l10n.commonCancel),
               ),
               FilledButton(
                 onPressed: () => Navigator.of(context).pop(true),
-                child: const Text('Delete'),
+                child: Text(l10n.commonDelete),
               ),
             ],
           ),
@@ -152,9 +155,12 @@ class CaptureTile extends ConsumerWidget {
         failure = await actions.delete(capture.id);
     }
     if (failure != null) {
+      if (!context.mounted) return;
       messenger
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(failure.message)));
+        ..showSnackBar(
+          SnackBar(content: Text(context.failureMessage(failure))),
+        );
     }
   }
 
@@ -168,26 +174,26 @@ class CaptureTile extends ConsumerWidget {
       title: Text(capture.content),
       subtitle: Text(date),
       trailing: PopupMenuButton<_CaptureAction>(
-        tooltip: 'Capture actions',
+        tooltip: context.l10n.captureActionsTooltip,
         onSelected: (action) => _handle(context, ref, action),
         itemBuilder: (context) => [
-          const PopupMenuItem(
+          PopupMenuItem(
             value: _CaptureAction.toTask,
-            child: Text('Convert to task'),
+            child: Text(context.l10n.captureConvertToTask),
           ),
           if (isInbox)
-            const PopupMenuItem(
+            PopupMenuItem(
               value: _CaptureAction.toNote,
-              child: Text('Keep as note'),
+              child: Text(context.l10n.captureKeepAsNote),
             )
           else
-            const PopupMenuItem(
+            PopupMenuItem(
               value: _CaptureAction.toInbox,
-              child: Text('Move to Inbox'),
+              child: Text(context.l10n.captureMoveToInbox),
             ),
-          const PopupMenuItem(
+          PopupMenuItem(
             value: _CaptureAction.delete,
-            child: Text('Delete'),
+            child: Text(context.l10n.commonDelete),
           ),
         ],
       ),

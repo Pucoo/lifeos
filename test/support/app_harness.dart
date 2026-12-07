@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:lifeos/app/app.dart';
 import 'package:lifeos/app/router.dart';
 import 'package:lifeos/core/time/clock_provider.dart';
@@ -53,6 +54,7 @@ Future<void> pumpLifeOsApp(
   DateTime? now,
 }) async {
   final clock = now ?? harnessNow;
+  await initializeDateFormatting();
   await tester.pumpWidget(
     ProviderScope(
       overrides: [

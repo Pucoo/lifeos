@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/l10n.dart';
 import '../features/reminders/presentation/providers/reminder_providers.dart';
 import '../features/settings/presentation/providers/settings_providers.dart';
 import 'router.dart';
@@ -15,7 +16,10 @@ class LifeOsApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     ref.listen(reminderSyncProvider, (_, _) {});
     return MaterialApp.router(
-      title: 'LifeOS',
+      onGenerateTitle: (context) => context.l10n.appName,
+      locale: ref.watch(localeProvider),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       theme: buildAppTheme(Brightness.light),
       darkTheme: buildAppTheme(Brightness.dark),
       themeMode: ref.watch(themeModeProvider),

@@ -25,7 +25,10 @@ class DailyReviewRepositoryImpl implements DailyReviewRepository {
   static DailyNote _fromRow(db.DailyNote row) {
     final date = parseLocalDate(row.localDate);
     if (date == null) {
-      throw const DatabaseFailure('A saved daily note has an invalid date.');
+      throw const DatabaseFailure(
+        'A saved daily note has an invalid date.',
+        code: 'review.storedNoteDateInvalid',
+      );
     }
     return DailyNote(
       id: row.id,
@@ -42,6 +45,7 @@ class DailyReviewRepositoryImpl implements DailyReviewRepository {
         .watchNote(formatLocalDate(date))
         .map((row) => row == null ? null : _fromRow(row)),
     message: 'Could not load the note.',
+    code: 'review.noteLoadFailed',
   );
 
   @override
@@ -56,6 +60,7 @@ class DailyReviewRepositoryImpl implements DailyReviewRepository {
       ),
     ),
     message: 'Could not save the note.',
+    code: 'review.noteSaveFailed',
   );
 
   @override
@@ -65,6 +70,7 @@ class DailyReviewRepositoryImpl implements DailyReviewRepository {
             .watchPriorities(formatLocalDate(date))
             .map((rows) => [for (final row in rows) row.taskId]),
         message: 'Could not load the priorities.',
+        code: 'review.prioritiesLoadFailed',
       );
 
   /// A task id that does not exist breaks the foreign key and is reported
@@ -83,6 +89,7 @@ class DailyReviewRepositoryImpl implements DailyReviewRepository {
           ),
       ]),
       message: 'Could not save the priorities.',
+      code: 'review.prioritiesSaveFailed',
     );
   }
 }

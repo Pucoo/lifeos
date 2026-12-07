@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/state_views.dart';
 import '../providers/dashboard_providers.dart';
 import '../../../../shared/theme/app_spacing.dart';
@@ -13,6 +14,7 @@ class TodayProgressCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final progress = ref.watch(todayProgressProvider);
 
     return Card(
@@ -22,14 +24,14 @@ class TodayProgressCard extends ConsumerWidget {
           loading: () => const LoadingView(),
           // The sections below show the error with a retry action.
           error: (error, _) => Text(
-            'Progress is unavailable. ${userMessageFor(error)}',
+            l10n.todayProgressUnavailable(userMessageFor(context, error)),
             style: theme.textTheme.bodyMedium,
           ),
           data: (progress) {
             final ratio = progress.ratio;
             if (ratio == null) {
               return Text(
-                'Nothing planned for today.',
+                l10n.todayNothingPlanned,
                 style: theme.textTheme.titleMedium,
               );
             }
@@ -37,13 +39,13 @@ class TodayProgressCard extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '${progress.completed} of ${progress.total} done today',
+                  l10n.todayProgressCount(progress.completed, progress.total),
                   style: theme.textTheme.titleMedium,
                 ),
                 const SizedBox(height: AppSpacing.s),
                 LinearProgressIndicator(
                   value: ratio,
-                  semanticsLabel: 'Progress today',
+                  semanticsLabel: l10n.todayProgressSemantics,
                 ),
               ],
             );

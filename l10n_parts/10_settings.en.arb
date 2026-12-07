@@ -1,0 +1,39 @@
+{
+    "settingsTitle":  "Settings",
+    "settingsAppearance":  "Appearance",
+    "settingsThemeSystem":  "System",
+    "settingsThemeLight":  "Light",
+    "settingsThemeDark":  "Dark",
+    "settingsReviews":  "Reviews",
+    "settingsRollingReviewCovers":  "Rolling review covers",
+    "settingsDaysCount":  "{count, plural, =1{1 day} other{{count} days}}",
+    "@settingsDaysCount":  {
+                               "placeholders":  {
+                                                    "count":  {
+                                                                  "type":  "int"
+                                                              }
+                                                }
+                           },
+    "settingsReminders":  "Reminders",
+    "settingsRemindersTileTitle":  "Reminders and quiet hours",
+    "settingsRemindersTileSubtitle":  "Review reminders, quiet hours, privacy",
+    "settingsData":  "Data",
+    "backupExportTitle":  "Export backup",
+    "backupExportSubtitle":  "Save a copy of all your data to a file.",
+    "backupRestoreTitle":  "Restore backup",
+    "backupRestoreSubtitle":  "Replace your data with a backup file.",
+    "backupPrivacyNote":  "Backups stay where you save them. LifeOS does not upload them anywhere. Keep a recent copy outside the phone.",
+    "backupSaved":  "Backup saved.",
+    "backupRestored":  "Backup restored.",
+    "backupRestoreDialogTitle":  "Restore this backup?",
+    "backupRestoreDialogBody":  "Your current data will be replaced by the backup. A copy of the current data is kept on the device first.",
+    "backupRestoreConfirm":  "Restore",
+    "shellTabToday":  "Today",
+    "shellTabSchedule":  "Schedule",
+    "shellTabHabits":  "Habits",
+    "shellTabReview":  "Review",
+    "sharedUnexpectedError":  "Something went wrong. Please try again.",
+    "sharedPreviousWeek":  "Previous week",
+    "sharedNextWeek":  "Next week",
+    "sharedThisWeek":  "This week"
+}

@@ -6,6 +6,7 @@ import '../../../../app/router.dart';
 import '../../../../core/time/clock_provider.dart';
 import '../../../../core/time/local_date_range.dart';
 import '../../../../core/time/local_day.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/state_views.dart';
 import '../../../../shared/widgets/week_header.dart';
 import '../../../habits/presentation/providers/habit_providers.dart';
@@ -45,7 +46,7 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Review')),
+      appBar: AppBar(title: Text(context.l10n.reviewTitle)),
       body: Column(
         children: [
           WeekHeader(
@@ -69,15 +70,15 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
                     children: [
                       ListTile(
                         leading: const Icon(Icons.nights_stay_outlined),
-                        title: const Text('Daily wrap-up'),
-                        subtitle: const Text('Close today in a few minutes'),
+                        title: Text(context.l10n.reviewDailyWrapUpTitle),
+                        subtitle: Text(context.l10n.reviewDailyWrapUpSubtitle),
                         trailing: const Icon(Icons.chevron_right),
                         onTap: () => context.push(AppRoutes.wrapUp),
                       ),
                       ListTile(
                         leading: const Icon(Icons.update),
-                        title: const Text('Rolling review'),
-                        subtitle: const Text('The last few days at a glance'),
+                        title: Text(context.l10n.reviewRollingTitle),
+                        subtitle: Text(context.l10n.reviewRollingSubtitle),
                         trailing: const Icon(Icons.chevron_right),
                         onTap: () => context.push(AppRoutes.rollingReview),
                       ),

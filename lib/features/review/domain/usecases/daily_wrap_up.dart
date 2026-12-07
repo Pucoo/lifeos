@@ -41,10 +41,15 @@ class SetDailyPriorities {
     if (taskIds.length > maxDailyPriorities) {
       throw const ValidationFailure(
         'Pick up to $maxDailyPriorities priorities.',
+        code: 'review.tooManyPriorities',
+        args: {'max': maxDailyPriorities},
       );
     }
     if (taskIds.toSet().length != taskIds.length) {
-      throw const ValidationFailure('A task can be picked only once.');
+      throw const ValidationFailure(
+        'A task can be picked only once.',
+        code: 'review.priorityPickedTwice',
+      );
     }
     await _repository.setPriorities(localDateOnly(date), taskIds);
   }

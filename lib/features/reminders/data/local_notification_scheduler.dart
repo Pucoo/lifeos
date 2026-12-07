@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
@@ -6,26 +8,69 @@ import 'package:timezone/timezone.dart' as tz;
 
 import '../domain/entities/planned_reminder.dart';
 import '../domain/entities/reminder_planner.dart';
+import '../domain/entities/reminder_texts.dart';
 import '../domain/repositories/reminder_scheduler.dart';
 
 const _channelId = 'lifeos_reminders';
-const _channelName = 'Reminders';
 const _snoozeAction = 'snooze';
 const _skipAction = 'skip';
 const _snoozeMinutes = 10;
 
-const _details = NotificationDetails(
+NotificationDetails _details(ReminderLabels labels) => NotificationDetails(
   android: AndroidNotificationDetails(
     _channelId,
-    _channelName,
-    channelDescription: 'Schedule and review reminders you turned on.',
+    labels.channelName,
+    channelDescription: labels.channelDescription,
     category: AndroidNotificationCategory.reminder,
     actions: [
-      AndroidNotificationAction(_snoozeAction, 'Snooze $_snoozeMinutes min'),
-      AndroidNotificationAction(_skipAction, 'Skip'),
+      AndroidNotificationAction(_snoozeAction, labels.snooze),
+      AndroidNotificationAction(_skipAction, labels.skip),
     ],
   ),
 );
+
+/// The notification payload. It carries the labels as well, because the
+/// Snooze handler may run in a background isolate with no access to the
+/// app language.
+String _encodePayload(PlannedReminder reminder, ReminderLabels labels) =>
+    jsonEncode({
+      't': reminder.title,
+      'b': reminder.body,
+      'n': labels.channelName,
+      'd': labels.channelDescription,
+      's': labels.snooze,
+      'k': labels.skip,
+    });
+
+({String title, String? body, ReminderLabels labels}) _decodePayload(
+  String payload,
+) {
+  try {
+    final json = jsonDecode(payload);
+    if (json is Map<String, dynamic>) {
+      final english = ReminderLabels.english;
+      return (
+        title: json['t'] as String? ?? '',
+        body: json['b'] as String?,
+        labels: ReminderLabels(
+          channelName: json['n'] as String? ?? english.channelName,
+          channelDescription:
+              json['d'] as String? ?? english.channelDescription,
+          snooze: json['s'] as String? ?? english.snooze,
+          skip: json['k'] as String? ?? english.skip,
+        ),
+      );
+    }
+  } on FormatException {
+    // Payload of an older version: "title\nbody".
+  }
+  final separator = payload.indexOf('\n');
+  return (
+    title: separator < 0 ? payload : payload.substring(0, separator),
+    body: separator < 0 ? null : payload.substring(separator + 1),
+    labels: ReminderLabels.english,
+  );
+}
 
 /// Sets the local time zone of the `timezone` package from the device, so
 /// wall-clock reminder times stay right across daylight-saving changes.
@@ -58,16 +103,16 @@ Future<void> onReminderAction(NotificationResponse response) async {
   final plugin = FlutterLocalNotificationsPlugin();
   await plugin.initialize(settings: _initSettings);
   final payload = response.payload ?? '';
-  final separator = payload.indexOf('\n');
+  final decoded = _decodePayload(payload);
   await plugin.zonedSchedule(
     id: snoozeIdFor(id),
-    title: separator < 0 ? payload : payload.substring(0, separator),
-    body: separator < 0 ? null : payload.substring(separator + 1),
+    title: decoded.title,
+    body: decoded.body,
     payload: payload,
     scheduledDate: tz.TZDateTime.now(
       tz.local,
     ).add(const Duration(minutes: _snoozeMinutes)),
-    notificationDetails: _details,
+    notificationDetails: _details(decoded.labels),
     androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
   );
 }
@@ -115,7 +160,10 @@ class LocalNotificationScheduler implements ReminderScheduler {
   }
 
   @override
-  Future<void> replaceAll(List<PlannedReminder> reminders) async {
+  Future<void> replaceAll(
+    List<PlannedReminder> reminders, {
+    ReminderLabels labels = ReminderLabels.english,
+  }) async {
     await _ensureReady();
     await _plugin.cancelAll();
     final now = tz.TZDateTime.now(tz.local);
@@ -124,9 +172,9 @@ class LocalNotificationScheduler implements ReminderScheduler {
         id: reminder.id,
         title: reminder.title,
         body: reminder.body,
-        payload: '${reminder.title}\n${reminder.body}',
+        payload: _encodePayload(reminder, labels),
         scheduledDate: _firstTime(reminder, now),
-        notificationDetails: _details,
+        notificationDetails: _details(labels),
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         matchDateTimeComponents: switch (reminder.repeat) {
           ReminderRepeat.once => null,

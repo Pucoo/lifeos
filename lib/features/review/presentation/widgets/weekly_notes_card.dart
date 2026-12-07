@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/state_views.dart';
 import '../providers/review_actions.dart';
 import '../../../../shared/theme/app_spacing.dart';
@@ -49,7 +50,9 @@ class _WeeklyNotesCardState extends ConsumerState<WeeklyNotesCard> {
       if (failure == null) {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
-          ..showSnackBar(const SnackBar(content: Text('Notes saved.')));
+          ..showSnackBar(
+            SnackBar(content: Text(context.l10n.reviewNotesSaved)),
+          );
       } else {
         showFailureSnackBar(context, failure);
       }
@@ -60,23 +63,27 @@ class _WeeklyNotesCardState extends ConsumerState<WeeklyNotesCard> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.m),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Notes', style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              l10n.reviewNotesTitle,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             const SizedBox(height: AppSpacing.s),
             TextField(
               controller: _controller,
               minLines: 4,
               maxLines: 10,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
-                labelText: 'How did the week go?',
+              decoration: InputDecoration(
+                labelText: l10n.reviewNotesLabel,
                 alignLabelWithHint: true,
-                border: OutlineInputBorder(),
+                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: AppSpacing.sm),
@@ -84,7 +91,7 @@ class _WeeklyNotesCardState extends ConsumerState<WeeklyNotesCard> {
               alignment: Alignment.centerRight,
               child: FilledButton(
                 onPressed: _saving ? null : _save,
-                child: const Text('Save notes'),
+                child: Text(l10n.reviewNotesSave),
               ),
             ),
           ],

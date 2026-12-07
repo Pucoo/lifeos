@@ -1,14 +1,19 @@
 import 'package:flutter/material.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../../habits/domain/entities/habit_rules.dart';
 import '../../domain/entities/weekly_statistics.dart';
 import '../../../../shared/theme/app_spacing.dart';
 
-String _completionText(HabitCompletion completion) {
-  final text = '${completion.completed} of ${completion.scheduled} completed';
+String _completionText(BuildContext context, HabitCompletion completion) {
+  final l10n = context.l10n;
   return completion.skipped == 0
-      ? text
-      : '$text, ${completion.skipped} skipped';
+      ? l10n.reviewCompletion(completion.completed, completion.scheduled)
+      : l10n.reviewCompletionSkipped(
+          completion.completed,
+          completion.scheduled,
+          completion.skipped,
+        );
 }
 
 /// Tasks completed in the week (requirement 5.1).
@@ -20,6 +25,7 @@ class CompletedTasksCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final localizations = MaterialLocalizations.of(context);
     final tasks = statistics.completedTasks;
     return Card(
@@ -36,20 +42,20 @@ class CompletedTasksCard extends StatelessWidget {
             ),
             child: Text(
               tasks.isEmpty
-                  ? 'Tasks completed'
-                  : 'Tasks completed: ${tasks.length}',
+                  ? l10n.reviewTasksCompletedTitle
+                  : l10n.reviewTasksCompletedCount(tasks.length),
               style: theme.textTheme.titleMedium,
             ),
           ),
           if (tasks.isEmpty)
-            const Padding(
-              padding: EdgeInsets.fromLTRB(
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
                 AppSpacing.m,
                 0,
                 AppSpacing.m,
                 AppSpacing.m,
               ),
-              child: Text('No tasks completed this week.'),
+              child: Text(l10n.reviewNoTasksCompleted),
             )
           else
             for (final task in tasks)
@@ -76,6 +82,7 @@ class HabitStatisticsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final habits = statistics.habits;
     final totals = statistics.habitTotals;
     final ratio = totals.ratio;
@@ -94,35 +101,38 @@ class HabitStatisticsCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Habits', style: theme.textTheme.titleMedium),
+                Text(
+                  l10n.reviewHabitsTitle,
+                  style: theme.textTheme.titleMedium,
+                ),
                 if (ratio != null) ...[
                   const SizedBox(height: AppSpacing.xs),
-                  Text(_completionText(totals)),
+                  Text(_completionText(context, totals)),
                   const SizedBox(height: AppSpacing.s),
                   LinearProgressIndicator(
                     value: ratio,
-                    semanticsLabel: 'Habit completion this week',
+                    semanticsLabel: l10n.reviewHabitCompletionSemantics,
                   ),
                 ],
               ],
             ),
           ),
           if (habits.isEmpty)
-            const Padding(
-              padding: EdgeInsets.fromLTRB(
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
                 AppSpacing.m,
                 0,
                 AppSpacing.m,
                 AppSpacing.m,
               ),
-              child: Text('No habits scheduled this week.'),
+              child: Text(l10n.reviewNoHabitsThisWeek),
             )
           else
             for (final summary in habits)
               ListTile(
                 key: ValueKey(summary.habit.id),
                 title: Text(summary.habit.name),
-                subtitle: Text(_completionText(summary.completion)),
+                subtitle: Text(_completionText(context, summary.completion)),
               ),
         ],
       ),

@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router.dart';
 import '../../../../core/time/clock_provider.dart';
 import '../../../../core/time/local_day.dart';
+import '../../../../l10n/failure_text.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../../shared/theme/app_spacing.dart';
 import '../../../../shared/widgets/state_views.dart';
 import '../../../capture/domain/entities/capture.dart';
@@ -37,7 +39,7 @@ class RollingReviewScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final summary = ref.watch(rollingSummaryProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Rolling review')),
+      appBar: AppBar(title: Text(context.l10n.reviewRollingTitle)),
       body: summary.when(
         loading: () => const LoadingView(),
         error: (error, _) =>
@@ -60,6 +62,7 @@ class _Summary extends ConsumerWidget {
   ) async {
     final today = localDateOnly(ref.read(clockProvider)());
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
     final picked = await showDatePicker(
       context: context,
       initialDate: addLocalDays(today, 1),
@@ -70,15 +73,23 @@ class _Summary extends ConsumerWidget {
     final failure = await ref
         .read(taskActionsProvider.notifier)
         .reschedule(task.id, picked);
+    if (!context.mounted) return;
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(content: Text(failure?.message ?? 'Rescheduled')),
+        SnackBar(
+          content: Text(
+            failure == null
+                ? l10n.reviewRescheduled
+                : context.failureMessage(failure),
+          ),
+        ),
       );
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final localizations = MaterialLocalizations.of(context);
     final period = summary.period;
     final inbox = ref.watch(capturesProvider(CaptureStatus.inbox));
@@ -93,15 +104,18 @@ class _Summary extends ConsumerWidget {
       ),
       children: [
         Text(
-          'Last $days days: ${localizations.formatMediumDate(period.first)} '
-          'to ${localizations.formatMediumDate(period.last)}',
+          l10n.reviewRollingPeriod(
+            days,
+            localizations.formatMediumDate(period.first),
+            localizations.formatMediumDate(period.last),
+          ),
           style: Theme.of(context).textTheme.bodyMedium,
         ),
         const SizedBox(height: AppSpacing.m),
         ReviewSectionCard(
-          title: 'Done',
+          title: l10n.reviewRollingDoneTitle,
           child: summary.done.isEmpty
-              ? const Text('No tasks marked done in these days.')
+              ? Text(l10n.reviewRollingNothingDone)
               : Column(
                   children: [
                     for (final task in summary.done)
@@ -115,10 +129,10 @@ class _Summary extends ConsumerWidget {
         ),
         const SizedBox(height: AppSpacing.m),
         ReviewSectionCard(
-          title: 'From earlier days',
-          subtitle: 'Open tasks whose due date has passed.',
+          title: l10n.reviewEarlierTitle,
+          subtitle: l10n.reviewEarlierSubtitle,
           child: summary.overdue.isEmpty
-              ? const Text('Nothing is waiting from earlier days.')
+              ? Text(l10n.reviewEarlierEmpty)
               : Column(
                   children: [
                     for (final task in summary.overdue)
@@ -127,11 +141,13 @@ class _Summary extends ConsumerWidget {
                         contentPadding: EdgeInsets.zero,
                         title: Text(task.title),
                         subtitle: Text(
-                          'Due ${localizations.formatMediumDate(task.dueDate!)}',
+                          l10n.reviewDueOn(
+                            localizations.formatMediumDate(task.dueDate!),
+                          ),
                         ),
                         trailing: TextButton(
                           onPressed: () => _reschedule(context, ref, task),
-                          child: const Text('Reschedule'),
+                          child: Text(l10n.reviewReschedule),
                         ),
                       ),
                   ],
@@ -139,8 +155,8 @@ class _Summary extends ConsumerWidget {
         ),
         const SizedBox(height: AppSpacing.m),
         ReviewSectionCard(
-          title: 'Still open',
-          subtitle: '${summary.open.length} open tasks.',
+          title: l10n.reviewStillOpenTitle,
+          subtitle: l10n.reviewOpenCount(summary.open.length),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -151,19 +167,21 @@ class _Summary extends ConsumerWidget {
                   subtitle: task.dueDate == null
                       ? null
                       : Text(
-                          'Due ${localizations.formatMediumDate(task.dueDate!)}',
+                          l10n.reviewDueOn(
+                            localizations.formatMediumDate(task.dueDate!),
+                          ),
                         ),
                 ),
               TextButton(
                 onPressed: () => context.push(AppRoutes.tasks),
-                child: const Text('View all tasks'),
+                child: Text(l10n.reviewViewAllTasks),
               ),
             ],
           ),
         ),
         const SizedBox(height: AppSpacing.m),
         ReviewSectionCard(
-          title: 'Inbox',
+          title: l10n.captureInboxTitle,
           child: inbox.when(
             loading: () => const LoadingView(),
             error: (error, _) => ErrorView(
@@ -172,7 +190,7 @@ class _Summary extends ConsumerWidget {
                   ref.invalidate(capturesProvider(CaptureStatus.inbox)),
             ),
             data: (captures) => captures.isEmpty
-                ? const Text('Nothing waiting in the Inbox.')
+                ? Text(l10n.reviewInboxEmpty)
                 : Column(
                     children: [
                       for (final capture in captures)
@@ -186,16 +204,16 @@ class _Summary extends ConsumerWidget {
         ),
         const SizedBox(height: AppSpacing.m),
         ReviewSectionCard(
-          title: 'Habits',
+          title: l10n.reviewHabitsTitle,
           child: summary.habits.isEmpty
-              ? const Text('No active habits.')
+              ? Text(l10n.reviewNoActiveHabits)
               : Column(
                   children: [
                     for (final item in summary.habits)
                       ListTile(
                         contentPadding: EdgeInsets.zero,
                         title: Text(item.habit.name),
-                        subtitle: Text(_habitText(item)),
+                        subtitle: Text(_habitText(context, item)),
                       ),
                   ],
                 ),
@@ -205,8 +223,14 @@ class _Summary extends ConsumerWidget {
   }
 }
 
-String _habitText(HabitPeriodSummary item) {
-  if (item.scheduled == 0) return 'Not scheduled in these days.';
-  final skipped = item.skipped == 0 ? '' : ', skipped ${item.skipped}';
-  return 'Done ${item.completed} of ${item.scheduled} planned days$skipped.';
+String _habitText(BuildContext context, HabitPeriodSummary item) {
+  final l10n = context.l10n;
+  if (item.scheduled == 0) return l10n.reviewHabitNotScheduled;
+  return item.skipped == 0
+      ? l10n.reviewHabitProgress(item.completed, item.scheduled)
+      : l10n.reviewHabitProgressSkipped(
+          item.completed,
+          item.scheduled,
+          item.skipped,
+        );
 }

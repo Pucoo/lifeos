@@ -49,6 +49,7 @@ class ScheduleInput {
     if (reminder != null && !reminderOffsets.contains(reminder)) {
       throw const ValidationFailure(
         'Remind at the start or 5, 10 or 15 minutes before.',
+        code: 'schedule.reminderOffsetInvalid',
       );
     }
 
@@ -57,20 +58,28 @@ class ScheduleInput {
     switch (kind) {
       case ScheduleKind.recurring:
         if (weekday == null || weekday < 1 || weekday > 7) {
-          throw const ValidationFailure('Choose a day of the week.');
+          throw const ValidationFailure(
+            'Choose a day of the week.',
+            code: 'schedule.weekdayRequired',
+          );
         }
         if (date != null) {
           throw const ValidationFailure(
             'A weekly event cannot also have a date.',
+            code: 'schedule.weeklyWithDate',
           );
         }
       case ScheduleKind.oneTime:
         if (date == null) {
-          throw const ValidationFailure('Choose a date.');
+          throw const ValidationFailure(
+            'Choose a date.',
+            code: 'schedule.dateRequired',
+          );
         }
         if (weekday != null) {
           throw const ValidationFailure(
             'A one-time event cannot also have a weekday.',
+            code: 'schedule.oneTimeWithWeekday',
           );
         }
     }
@@ -118,11 +127,16 @@ class ScheduleInput {
 String normalizeScheduleTitle(String raw) {
   final title = raw.trim();
   if (title.isEmpty) {
-    throw const ValidationFailure('Title is required.');
+    throw const ValidationFailure(
+      'Title is required.',
+      code: 'schedule.titleRequired',
+    );
   }
   if (title.length > scheduleTitleMaxLength) {
     throw const ValidationFailure(
       'Title must be at most $scheduleTitleMaxLength characters.',
+      code: 'schedule.titleTooLong',
+      args: {'max': scheduleTitleMaxLength},
     );
   }
   return title;
@@ -138,12 +152,21 @@ String? normalizeScheduleDescription(String? raw) {
 /// than [start] (requirement 3.5). Events cannot cross midnight.
 void validateScheduleTimes(int start, int end) {
   if (start < 0 || start >= minutesPerDay) {
-    throw const ValidationFailure('Start time must be a time of day.');
+    throw const ValidationFailure(
+      'Start time must be a time of day.',
+      code: 'schedule.startTimeInvalid',
+    );
   }
   if (end < 0 || end >= minutesPerDay) {
-    throw const ValidationFailure('End time must be a time of day.');
+    throw const ValidationFailure(
+      'End time must be a time of day.',
+      code: 'schedule.endTimeInvalid',
+    );
   }
   if (end <= start) {
-    throw const ValidationFailure('End time must be later than start time.');
+    throw const ValidationFailure(
+      'End time must be later than start time.',
+      code: 'schedule.endBeforeStart',
+    );
   }
 }

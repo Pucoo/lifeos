@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/state_views.dart';
 import '../providers/task_providers.dart';
 import 'task_tile.dart';
@@ -34,12 +35,12 @@ class TodayTasksSection extends ConsumerWidget {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Text(
-                  "Today's tasks",
+                  context.l10n.tasksTodayTitle,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 TextButton(
                   onPressed: () => context.push(AppRoutes.tasks),
-                  child: const Text('View All Tasks'),
+                  child: Text(context.l10n.tasksViewAll),
                 ),
               ],
             ),
@@ -51,14 +52,14 @@ class TodayTasksSection extends ConsumerWidget {
               onRetry: () => ref.invalidate(tasksDueTodayProvider),
             ),
             data: (tasks) => tasks.isEmpty
-                ? const Padding(
-                    padding: EdgeInsets.fromLTRB(
+                ? Padding(
+                    padding: const EdgeInsets.fromLTRB(
                       AppSpacing.m,
                       AppSpacing.s,
                       AppSpacing.m,
                       AppSpacing.m,
                     ),
-                    child: Text('No tasks due today.'),
+                    child: Text(context.l10n.tasksTodayEmpty),
                   )
                 : Column(
                     children: [for (final task in tasks) TaskTile(task: task)],

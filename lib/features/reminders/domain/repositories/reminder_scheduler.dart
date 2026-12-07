@@ -1,4 +1,5 @@
 import '../entities/planned_reminder.dart';
+import '../entities/reminder_texts.dart';
 
 /// Schedules local notifications on the device. Implementations never need
 /// network access. When notifications are not allowed, scheduling still
@@ -12,6 +13,11 @@ abstract interface class ReminderScheduler {
   /// whether notifications are allowed afterwards.
   Future<bool> requestPermission();
 
-  /// Cancels every LifeOS notification and schedules [reminders].
-  Future<void> replaceAll(List<PlannedReminder> reminders);
+  /// Cancels every LifeOS notification and schedules [reminders]. [labels]
+  /// are the texts of the notification channel and its Snooze and Skip
+  /// actions.
+  Future<void> replaceAll(
+    List<PlannedReminder> reminders, {
+    ReminderLabels labels = ReminderLabels.english,
+  });
 }

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/failures/failure.dart';
+import '../../../../l10n/failure_text.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../../shared/theme/app_spacing.dart';
 import '../../domain/entities/capture_rules.dart';
 import '../providers/capture_providers.dart';
@@ -31,7 +33,7 @@ class _QuickCaptureSheetState extends ConsumerState<QuickCaptureSheet> {
     try {
       normalizeCaptureContent(_controller.text);
     } on ValidationFailure catch (failure) {
-      setState(() => _error = failure.message);
+      setState(() => _error = context.failureMessage(failure));
       return;
     }
     setState(() {
@@ -39,6 +41,7 @@ class _QuickCaptureSheetState extends ConsumerState<QuickCaptureSheet> {
       _error = null;
     });
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
     final navigator = Navigator.of(context);
     final failure = await ref
         .read(captureActionsProvider.notifier)
@@ -48,11 +51,11 @@ class _QuickCaptureSheetState extends ConsumerState<QuickCaptureSheet> {
       navigator.pop(true);
       messenger
         ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(content: Text('Saved to Inbox')));
+        ..showSnackBar(SnackBar(content: Text(l10n.captureSavedToInbox)));
     } else {
       setState(() {
         _saving = false;
-        _error = failure.message;
+        _error = context.failureMessage(failure);
       });
     }
   }
@@ -70,7 +73,10 @@ class _QuickCaptureSheetState extends ConsumerState<QuickCaptureSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Quick capture', style: Theme.of(context).textTheme.titleMedium),
+          Text(
+            context.l10n.captureQuickTitle,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
           const SizedBox(height: AppSpacing.s),
           TextField(
             controller: _controller,
@@ -80,7 +86,7 @@ class _QuickCaptureSheetState extends ConsumerState<QuickCaptureSheet> {
             maxLength: captureMaxLength,
             textCapitalization: TextCapitalization.sentences,
             decoration: InputDecoration(
-              hintText: 'A task, an idea, something to remember...',
+              hintText: context.l10n.captureHint,
               errorText: _error,
             ),
             onChanged: (_) {
@@ -90,7 +96,7 @@ class _QuickCaptureSheetState extends ConsumerState<QuickCaptureSheet> {
           const SizedBox(height: AppSpacing.s),
           FilledButton(
             onPressed: _saving ? null : _save,
-            child: const Text('Save'),
+            child: Text(context.l10n.commonSave),
           ),
         ],
       ),

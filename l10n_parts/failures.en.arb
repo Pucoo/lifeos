@@ -1,0 +1,127 @@
+{
+  "failureDatabaseDuplicate": "This record already exists.",
+
+  "failureTaskNotFound": "This task no longer exists.",
+  "failureTaskLoadFailed": "Could not load tasks.",
+  "failureTaskLoadOneFailed": "Could not load the task.",
+  "failureTaskAreasLoadFailed": "Could not load areas.",
+  "failureTaskSaveFailed": "Could not save the task.",
+  "failureTaskDuplicateId": "A task with this id already exists.",
+  "failureTaskChangedMeanwhile": "This task was changed in the meantime. Please try again.",
+  "failureTaskStatusUpdateFailed": "Could not update the task status.",
+  "failureTaskStoredStatusInvalid": "A saved task has an unknown status.",
+  "failureTaskStoredPriorityInvalid": "A saved task has an unknown priority.",
+  "failureTaskTitleRequired": "Title is required.",
+  "failureTaskTitleTooLong": "Title must be at most {max} characters.",
+  "@failureTaskTitleTooLong": {
+    "placeholders": {"max": {"type": "int"}}
+  },
+  "failureTaskAreaTooLong": "Area must be at most {max} characters.",
+  "@failureTaskAreaTooLong": {
+    "placeholders": {"max": {"type": "int"}}
+  },
+  "failureTaskAlreadyInStatus": "This task is already {status, select, todo{To do} inProgress{In progress} done{Done} archived{Archived} other{{status}}}.",
+  "@failureTaskAlreadyInStatus": {
+    "placeholders": {"status": {"type": "String"}}
+  },
+  "failureTaskStatusChangeNotAllowed": "A task cannot move from {from, select, todo{To do} inProgress{In progress} done{Done} archived{Archived} other{{from}}} to {to, select, todo{To do} inProgress{In progress} done{Done} archived{Archived} other{{to}}}.",
+  "@failureTaskStatusChangeNotAllowed": {
+    "placeholders": {"from": {"type": "String"}, "to": {"type": "String"}}
+  },
+  "failureTaskOnlyArchivedRestorable": "Only archived tasks can be restored.",
+  "failureTaskArchivedNotEditable": "Archived tasks cannot be edited. Restore the task first.",
+  "failureTaskOnlyOpenReschedulable": "Only open tasks can be rescheduled.",
+
+  "failureHabitNotFound": "This habit no longer exists.",
+  "failureHabitLoadFailed": "Could not load habits.",
+  "failureHabitLoadOneFailed": "Could not load the habit.",
+  "failureHabitSaveFailed": "Could not save the habit.",
+  "failureHabitDuplicateId": "A habit with this id already exists.",
+  "failureHabitRemoveFailed": "Could not remove the habit.",
+  "failureHabitLogsLoadFailed": "Could not load habit logs.",
+  "failureHabitLogSaveFailed": "Could not save the habit log.",
+  "failureHabitLogClearFailed": "Could not clear the habit log.",
+  "failureHabitStoredLogStatusInvalid": "A saved habit log has an unknown status.",
+  "failureHabitStoredWeekdayInvalid": "A saved habit has an invalid weekday.",
+  "failureHabitStoredLogDateInvalid": "A saved habit log has an invalid date.",
+  "failureHabitNameRequired": "Name is required.",
+  "failureHabitNameTooLong": "Name must be at most {max} characters.",
+  "@failureHabitNameTooLong": {
+    "placeholders": {"max": {"type": "int"}}
+  },
+  "failureHabitWeekdaysRequired": "Choose at least one day of the week.",
+  "failureHabitWeekdaysInvalid": "Days of the week must be Monday to Sunday.",
+  "failureHabitRemoved": "This habit was removed.",
+  "failureHabitFutureDate": "You can only log today or earlier.",
+  "failureHabitNotScheduled": "This habit is not scheduled on that day.",
+  "failureHabitBeforeStart": "That day is before the habit was created.",
+  "failureHabitRemovedNotEditable": "This habit was removed and cannot be edited.",
+
+  "failureScheduleNotFound": "This event no longer exists.",
+  "failureScheduleLoadFailed": "Could not load the schedule.",
+  "failureScheduleLoadOneFailed": "Could not load the event.",
+  "failureScheduleSaveFailed": "Could not save the event.",
+  "failureScheduleDuplicateId": "An event with this id already exists.",
+  "failureScheduleRemoveFailed": "Could not remove the event.",
+  "failureScheduleStoredEntryInvalid": "A saved event is not valid.",
+  "failureScheduleReminderOffsetInvalid": "Remind at the start or 5, 10 or 15 minutes before.",
+  "failureScheduleWeekdayRequired": "Choose a day of the week.",
+  "failureScheduleWeeklyWithDate": "A weekly event cannot also have a date.",
+  "failureScheduleDateRequired": "Choose a date.",
+  "failureScheduleOneTimeWithWeekday": "A one-time event cannot also have a weekday.",
+  "failureScheduleTitleRequired": "Title is required.",
+  "failureScheduleTitleTooLong": "Title must be at most {max} characters.",
+  "@failureScheduleTitleTooLong": {
+    "placeholders": {"max": {"type": "int"}}
+  },
+  "failureScheduleStartTimeInvalid": "Start time must be a time of day.",
+  "failureScheduleEndTimeInvalid": "End time must be a time of day.",
+  "failureScheduleEndBeforeStart": "End time must be later than start time.",
+  "failureScheduleRemovedNotEditable": "This event was removed and cannot be edited.",
+
+  "failureCaptureNotFound": "This capture no longer exists.",
+  "failureCaptureInboxLoadFailed": "Could not load the inbox.",
+  "failureCaptureLoadOneFailed": "Could not load the capture.",
+  "failureCaptureSaveFailed": "Could not save the capture.",
+  "failureCaptureDuplicateId": "A capture with this id already exists.",
+  "failureCaptureUpdateFailed": "Could not update the capture.",
+  "failureCaptureDeleteFailed": "Could not delete the capture.",
+  "failureCaptureStoredInvalid": "A saved capture is not valid.",
+  "failureCaptureContentRequired": "Write something to capture.",
+  "failureCaptureContentTooLong": "A capture can be at most {max} characters.",
+  "@failureCaptureContentTooLong": {
+    "placeholders": {"max": {"type": "int"}}
+  },
+
+  "failureReviewStoredNoteDateInvalid": "A saved daily note has an invalid date.",
+  "failureReviewNoteLoadFailed": "Could not load the note.",
+  "failureReviewNoteSaveFailed": "Could not save the note.",
+  "failureReviewPrioritiesLoadFailed": "Could not load the priorities.",
+  "failureReviewPrioritiesSaveFailed": "Could not save the priorities.",
+  "failureReviewWeeklyLoadFailed": "Could not load the weekly review.",
+  "failureReviewWeeklySaveFailed": "Could not save the notes.",
+  "failureReviewDuplicateId": "A review with this id already exists.",
+  "failureReviewStoredWeekDateInvalid": "A saved weekly review has an invalid date.",
+  "failureReviewTooManyPriorities": "Pick up to {max} priorities.",
+  "@failureReviewTooManyPriorities": {
+    "placeholders": {"max": {"type": "int"}}
+  },
+  "failureReviewPriorityPickedTwice": "A task can be picked only once.",
+
+  "failureSettingsLoadFailed": "Could not load the settings.",
+  "failureSettingsSaveFailed": "Could not save the settings.",
+  "failureSettingsRollingReviewDaysOutOfRange": "The rolling review covers {min} to {max} days.",
+  "@failureSettingsRollingReviewDaysOutOfRange": {
+    "placeholders": {"min": {"type": "int"}, "max": {"type": "int"}}
+  },
+  "failureSettingsTimeInvalid": "Times must be a time of day.",
+
+  "failureBackupCreateFailed": "Could not create the backup.",
+  "failureBackupRestoreFailed": "Could not restore the backup. Your previous data is kept in {fileName}.",
+  "@failureBackupRestoreFailed": {
+    "placeholders": {"fileName": {"type": "String"}}
+  },
+  "failureBackupNotLifeOs": "This file is not a LifeOS backup.",
+  "failureBackupDamaged": "This backup file is damaged.",
+  "failureBackupNewerVersion": "This backup is from a newer version of LifeOS. Update the app first."
+}

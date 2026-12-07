@@ -1,20 +1,22 @@
 import 'package:flutter/material.dart';
 
 import '../../core/failures/failure.dart';
+import '../../l10n/failure_text.dart';
+import '../../l10n/l10n.dart';
 import '../../shared/theme/app_spacing.dart';
 
 /// The text shown to the user for [error]. A [Failure] carries its own
 /// user-facing message. Anything else is unexpected and gets a generic
 /// message; raw exception text is never shown (design.md section 9).
-String userMessageFor(Object error) => error is Failure
-    ? error.message
-    : 'Something went wrong. Please try again.';
+String userMessageFor(BuildContext context, Object error) => error is Failure
+    ? context.failureMessage(error)
+    : context.l10n.sharedUnexpectedError;
 
 /// Shows [failure] in a snack bar.
 void showFailureSnackBar(BuildContext context, Failure failure) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(failure.message)));
+    ..showSnackBar(SnackBar(content: Text(context.failureMessage(failure))));
 }
 
 /// Centered progress indicator for loading states.
@@ -95,11 +97,11 @@ class ErrorView extends StatelessWidget {
   Widget build(BuildContext context) {
     return EmptyView(
       icon: Icons.error_outline,
-      title: userMessageFor(error),
+      title: userMessageFor(context, error),
       action: OutlinedButton.icon(
         onPressed: onRetry,
         icon: const Icon(Icons.refresh),
-        label: const Text('Retry'),
+        label: Text(context.l10n.commonRetry),
       ),
     );
   }

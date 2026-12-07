@@ -1,0 +1,49 @@
+{
+  "remindersTitle": "Reminders",
+  "remindersSectionReviews": "Reviews",
+  "remindersOff": "Off",
+  "remindersWrapUpTitle": "Daily wrap-up",
+  "remindersRollingReviewTitle": "Rolling review (every {days} days)",
+  "@remindersRollingReviewTitle": {
+    "placeholders": { "days": { "type": "int" } }
+  },
+  "remindersWeeklyReviewTitle": "Weekly review (Sundays)",
+  "remindersSectionQuietHours": "Quiet hours",
+  "remindersQuietStarts": "Starts",
+  "remindersQuietEnds": "Ends",
+  "remindersQuietNote": "No reminders are shown in this time.",
+  "remindersSectionPrivacy": "Privacy",
+  "remindersHideNamesTitle": "Hide event names in notifications",
+  "remindersHideNamesSubtitle": "Show \"LifeOS reminder\" instead.",
+  "remindersEventNote": "Event reminders are set on each event in the Schedule. Reminders may arrive a few minutes late to save battery.",
+  "remindersChecking": "Checking notifications...",
+  "remindersStatusUnknown": "Notification status is unknown",
+  "remindersAllowed": "Notifications are allowed",
+  "remindersNotificationsOff": "Notifications are off",
+  "remindersNotificationsOffHelp": "Reminders will not show. If Allow does not open a prompt, turn them on in the system settings: Apps > LifeOS > Notifications.",
+  "remindersAllow": "Allow",
+  "remindersNotifHiddenTitle": "LifeOS reminder",
+  "remindersNotifStartsNow": "Starts now ({time})",
+  "@remindersNotifStartsNow": {
+    "placeholders": { "time": { "type": "String" } }
+  },
+  "remindersNotifStartsIn": "Starts in {minutes} minutes ({time})",
+  "@remindersNotifStartsIn": {
+    "placeholders": {
+      "minutes": { "type": "int" },
+      "time": { "type": "String" }
+    }
+  },
+  "remindersNotifWrapUpBody": "A few minutes to close the day, if you like.",
+  "remindersNotifWeeklyTitle": "Weekly review",
+  "remindersNotifWeeklyBody": "Look back at the week and plan the next one.",
+  "remindersNotifRollingTitle": "Rolling review",
+  "remindersNotifRollingBody": "The last {days} days at a glance.",
+  "@remindersNotifRollingBody": {
+    "placeholders": { "days": { "type": "int" } }
+  },
+  "remindersChannelName": "Reminders",
+  "remindersChannelDescription": "Schedule and review reminders you turned on.",
+  "remindersActionSnooze": "Snooze 10 min",
+  "remindersActionSkip": "Skip"
+}

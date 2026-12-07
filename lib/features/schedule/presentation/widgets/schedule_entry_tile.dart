@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router.dart';
+import '../../../../l10n/l10n.dart';
 import '../../domain/entities/schedule_entry.dart';
 import 'schedule_formatting.dart';
 
@@ -13,6 +14,7 @@ class ScheduleEntryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final description = entry.description;
     final time = formatTimeRange(
       context,
@@ -22,7 +24,9 @@ class ScheduleEntryTile extends StatelessWidget {
     return ListTile(
       leading: Icon(
         entry.isRecurring ? Icons.repeat : Icons.event,
-        semanticLabel: entry.isRecurring ? 'Weekly event' : 'One-time event',
+        semanticLabel: entry.isRecurring
+            ? l10n.scheduleWeeklyEventLabel
+            : l10n.scheduleOneTimeEventLabel,
       ),
       title: Text(entry.title),
       subtitle: Text(

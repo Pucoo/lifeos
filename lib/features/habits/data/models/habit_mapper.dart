@@ -25,7 +25,10 @@ abstract final class HabitMapper {
     for (final entry in _statusToStorage.entries) {
       if (entry.value == value) return entry.key;
     }
-    throw const DatabaseFailure('A saved habit log has an unknown status.');
+    throw const DatabaseFailure(
+      'A saved habit log has an unknown status.',
+      code: 'habit.storedLogStatusInvalid',
+    );
   }
 
   static int instantToStorage(DateTime instant) =>
@@ -36,7 +39,10 @@ abstract final class HabitMapper {
 
   static Habit fromRow(db.Habit row, List<int> weekdays) {
     if (weekdays.any((day) => day < 1 || day > 7)) {
-      throw const DatabaseFailure('A saved habit has an invalid weekday.');
+      throw const DatabaseFailure(
+        'A saved habit has an invalid weekday.',
+        code: 'habit.storedWeekdayInvalid',
+      );
     }
     return Habit(
       id: row.id,
@@ -87,7 +93,10 @@ abstract final class HabitMapper {
   static HabitLog logFromRow(db.HabitLog row) {
     final date = parseLocalDate(row.localDate);
     if (date == null) {
-      throw const DatabaseFailure('A saved habit log has an invalid date.');
+      throw const DatabaseFailure(
+        'A saved habit log has an invalid date.',
+        code: 'habit.storedLogDateInvalid',
+      );
     }
     return HabitLog(
       id: row.id,

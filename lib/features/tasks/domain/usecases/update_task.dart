@@ -19,6 +19,7 @@ class UpdateTask {
     if (existing.isArchived) {
       throw const ValidationFailure(
         'Archived tasks cannot be edited. Restore the task first.',
+        code: 'task.archivedNotEditable',
       );
     }
     final content = input.normalized();
@@ -53,7 +54,10 @@ class RescheduleTask {
     final task = await _repository.getTask(id);
     if (task.status != TaskStatus.todo &&
         task.status != TaskStatus.inProgress) {
-      throw const ValidationFailure('Only open tasks can be rescheduled.');
+      throw const ValidationFailure(
+        'Only open tasks can be rescheduled.',
+        code: 'task.onlyOpenReschedulable',
+      );
     }
     return _updateTask(
       id,

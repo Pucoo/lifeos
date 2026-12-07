@@ -13,7 +13,13 @@ import '../../domain/usecases/create_habit.dart';
 import '../datasources/habit_local_datasource.dart';
 import '../models/habit_mapper.dart';
 
-const _notFound = NotFoundFailure('This habit no longer exists.');
+const _notFound = NotFoundFailure(
+  'This habit no longer exists.',
+  code: 'habit.notFound',
+);
+
+const _saveHabitMessage = 'Could not save the habit.';
+const _saveHabitCode = 'habit.saveFailed';
 
 /// Drift-backed [HabitRepository]. Converts known database errors to
 /// `Failure`s and lets unknown errors through unchanged (design.md 9).
@@ -43,14 +49,19 @@ class HabitRepositoryImpl implements HabitRepository {
             ..sort(compareHabits),
     ),
     message: 'Could not load habits.',
+    code: 'habit.loadFailed',
   );
 
   @override
-  Future<Habit> getHabit(String id) => guardDatabase(() async {
-    final row = await _dataSource.findHabit(id);
-    if (row == null) throw _notFound;
-    return HabitMapper.fromRow(row.habit, row.weekdays);
-  }, message: 'Could not load the habit.');
+  Future<Habit> getHabit(String id) => guardDatabase(
+    () async {
+      final row = await _dataSource.findHabit(id);
+      if (row == null) throw _notFound;
+      return HabitMapper.fromRow(row.habit, row.weekdays);
+    },
+    message: 'Could not load the habit.',
+    code: 'habit.loadOneFailed',
+  );
 
   @override
   Future<void> createHabit(Habit habit) => guardDatabase(
@@ -58,29 +69,38 @@ class HabitRepositoryImpl implements HabitRepository {
       HabitMapper.toInsert(habit),
       _weekdayRows(habit),
     ),
-    message: 'Could not save the habit.',
+    message: _saveHabitMessage,
+    code: _saveHabitCode,
     duplicateMessage: 'A habit with this id already exists.',
+    duplicateCode: 'habit.duplicateId',
   );
 
   @override
-  Future<void> updateHabit(Habit habit) => guardDatabase(() async {
-    final updated = await _dataSource.updateHabit(
-      habit.id,
-      HabitMapper.toContentUpdate(habit),
-      _weekdayRows(habit),
-    );
-    if (updated == 0) throw _notFound;
-  }, message: 'Could not save the habit.');
+  Future<void> updateHabit(Habit habit) => guardDatabase(
+    () async {
+      final updated = await _dataSource.updateHabit(
+        habit.id,
+        HabitMapper.toContentUpdate(habit),
+        _weekdayRows(habit),
+      );
+      if (updated == 0) throw _notFound;
+    },
+    message: _saveHabitMessage,
+    code: _saveHabitCode,
+  );
 
   @override
-  Future<void> deactivateHabit(String id, DateTime updatedAt) =>
-      guardDatabase(() async {
-        final updated = await _dataSource.updateHabitRow(
-          id,
-          HabitMapper.toDeactivate(updatedAt),
-        );
-        if (updated == 0) throw _notFound;
-      }, message: 'Could not remove the habit.');
+  Future<void> deactivateHabit(String id, DateTime updatedAt) => guardDatabase(
+    () async {
+      final updated = await _dataSource.updateHabitRow(
+        id,
+        HabitMapper.toDeactivate(updatedAt),
+      );
+      if (updated == 0) throw _notFound;
+    },
+    message: 'Could not remove the habit.',
+    code: 'habit.removeFailed',
+  );
 
   @override
   Stream<List<HabitLog>> watchLogs(LocalDateRange range) => guardDatabaseStream(
@@ -88,17 +108,20 @@ class HabitRepositoryImpl implements HabitRepository {
         .watchLogs(formatLocalDate(range.first), formatLocalDate(range.last))
         .map((rows) => rows.map(HabitMapper.logFromRow).toList()),
     message: 'Could not load habit logs.',
+    code: 'habit.logsLoadFailed',
   );
 
   @override
   Future<void> saveLog(HabitLog log) => guardDatabase(
     () => _dataSource.saveLog(HabitMapper.logToInsert(log)),
     message: 'Could not save the habit log.',
+    code: 'habit.logSaveFailed',
   );
 
   @override
   Future<void> deleteLog(String habitId, DateTime date) => guardDatabase(
     () => _dataSource.deleteLog(habitId, formatLocalDate(date)),
     message: 'Could not clear the habit log.',
+    code: 'habit.logClearFailed',
   );
 }

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router.dart';
 import '../../../../core/time/clock_provider.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../../shared/theme/app_spacing.dart';
 import '../../../capture/presentation/widgets/today_capture_card.dart';
 import '../../../habits/presentation/widgets/today_habits_section.dart';
@@ -25,15 +26,15 @@ class TodayScreen extends ConsumerWidget {
     final now = ref.watch(clockProvider)();
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Today'),
+        title: Text(context.l10n.todayTitle),
         actions: [
           IconButton(
-            tooltip: 'Inbox',
+            tooltip: context.l10n.todayInboxTooltip,
             icon: const Icon(Icons.inbox_outlined),
             onPressed: () => context.push(AppRoutes.inbox),
           ),
           IconButton(
-            tooltip: 'Settings',
+            tooltip: context.l10n.todaySettingsTooltip,
             icon: const Icon(Icons.settings_outlined),
             onPressed: () => context.push(AppRoutes.settings),
           ),

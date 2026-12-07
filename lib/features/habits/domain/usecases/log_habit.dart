@@ -6,21 +6,35 @@ import '../entities/habit_log.dart';
 import '../repositories/habit_repository.dart';
 import 'create_habit.dart';
 
+const _removed = ValidationFailure(
+  'This habit was removed.',
+  code: 'habit.removed',
+);
+
 /// Checks that [date] can be logged for [habit] and returns its local day.
 /// Throws `ValidationFailure` otherwise (design.md section 12.2).
 DateTime _checkedLogDay(Habit habit, DateTime date, DateTime now) {
   if (!habit.isActive) {
-    throw const ValidationFailure('This habit was removed.');
+    throw _removed;
   }
   final day = localDateOnly(date);
   if (day.isAfter(localDateOnly(now))) {
-    throw const ValidationFailure('You can only log today or earlier.');
+    throw const ValidationFailure(
+      'You can only log today or earlier.',
+      code: 'habit.futureDate',
+    );
   }
   if (!habit.isScheduledOn(day)) {
-    throw const ValidationFailure('This habit is not scheduled on that day.');
+    throw const ValidationFailure(
+      'This habit is not scheduled on that day.',
+      code: 'habit.notScheduled',
+    );
   }
   if (day.isBefore(habit.startDate)) {
-    throw const ValidationFailure('That day is before the habit was created.');
+    throw const ValidationFailure(
+      'That day is before the habit was created.',
+      code: 'habit.beforeStart',
+    );
   }
   return day;
 }
@@ -67,7 +81,7 @@ class ClearHabitLog {
   Future<void> call(String habitId, DateTime date) async {
     final habit = await _repository.getHabit(habitId);
     if (!habit.isActive) {
-      throw const ValidationFailure('This habit was removed.');
+      throw _removed;
     }
     await _repository.deleteLog(habit.id, localDateOnly(date));
   }

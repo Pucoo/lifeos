@@ -16,7 +16,10 @@ abstract final class CaptureMapper {
   static CaptureStatus statusFromStorage(String value) => switch (value) {
     tables.CaptureStatus.inbox => CaptureStatus.inbox,
     tables.CaptureStatus.note => CaptureStatus.note,
-    _ => throw const DatabaseFailure('A saved capture is not valid.'),
+    _ => throw const DatabaseFailure(
+      'A saved capture is not valid.',
+      code: 'capture.storedInvalid',
+    ),
   };
 
   static DateTime _instant(int ms) =>

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router.dart';
 import '../../../../core/failures/failure.dart';
 import '../../../../core/time/local_day.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/state_views.dart';
 import '../../domain/entities/habit.dart';
 import '../../domain/entities/habit_log.dart';
@@ -63,9 +64,9 @@ class HabitTile extends ConsumerWidget {
       today: today,
     );
     final parts = [
-      formatHabitWeekdays(habit.weekdays),
-      if (status == HabitLogStatus.skipped) 'Skipped today',
-      formatHabitCompletion(completion),
+      formatHabitWeekdays(context, habit.weekdays),
+      if (status == HabitLogStatus.skipped) context.l10n.habitsSkippedToday,
+      formatHabitCompletion(context, completion),
     ];
 
     return ListTile(
@@ -79,8 +80,8 @@ class HabitTile extends ConsumerWidget {
                 null => false,
               },
               semanticLabel: status == HabitLogStatus.completed
-                  ? 'Clear ${habit.name} for today'
-                  : 'Mark ${habit.name} as completed today',
+                  ? context.l10n.habitsClearForTodaySemantic(habit.name)
+                  : context.l10n.habitsMarkCompletedTodaySemantic(habit.name),
               onChanged: (_) => _run(
                 context,
                 () => status == HabitLogStatus.completed
@@ -88,37 +89,43 @@ class HabitTile extends ConsumerWidget {
                     : actions.setLog(habit.id, today, HabitLogStatus.completed),
               ),
             )
-          : const Padding(
-              padding: EdgeInsets.all(AppSpacing.sm),
+          : Padding(
+              padding: const EdgeInsets.all(AppSpacing.sm),
               child: Icon(
                 Icons.event_busy_outlined,
-                semanticLabel: 'Not scheduled today',
+                semanticLabel: context.l10n.habitsNotScheduledTodaySemantic,
               ),
             ),
       title: Text(habit.name),
       subtitle: Text(parts.join(' · ')),
       trailing: PopupMenuButton<_HabitMenu>(
-        tooltip: 'Habit actions',
+        tooltip: context.l10n.habitsActionsTooltip,
         onSelected: (selected) =>
             _onMenuSelected(context, ref, actions, selected),
         itemBuilder: (context) => [
           if (canLogToday && status != HabitLogStatus.completed)
-            const PopupMenuItem(
+            PopupMenuItem(
               value: _HabitMenu.complete,
-              child: Text('Mark as completed'),
+              child: Text(context.l10n.habitsMarkCompleted),
             ),
           if (canLogToday && status != HabitLogStatus.skipped)
-            const PopupMenuItem(
+            PopupMenuItem(
               value: _HabitMenu.skip,
-              child: Text('Skip today'),
+              child: Text(context.l10n.habitsSkipToday),
             ),
           if (canLogToday && status != null)
-            const PopupMenuItem(
+            PopupMenuItem(
               value: _HabitMenu.clear,
-              child: Text("Clear today's log"),
+              child: Text(context.l10n.habitsClearTodayLog),
             ),
-          const PopupMenuItem(value: _HabitMenu.edit, child: Text('Edit')),
-          const PopupMenuItem(value: _HabitMenu.remove, child: Text('Remove')),
+          PopupMenuItem(
+            value: _HabitMenu.edit,
+            child: Text(context.l10n.commonEdit),
+          ),
+          PopupMenuItem(
+            value: _HabitMenu.remove,
+            child: Text(context.l10n.habitsRemove),
+          ),
         ],
       ),
       onTap: () => context.push(AppRoutes.habitDetail(habit.id)),

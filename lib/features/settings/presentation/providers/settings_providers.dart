@@ -1,3 +1,5 @@
+import 'dart:ui' show PlatformDispatcher;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -40,6 +42,31 @@ final themeModeProvider = Provider<ThemeMode>((ref) {
     AppThemeMode.light => ThemeMode.light,
     AppThemeMode.dark => ThemeMode.dark,
   };
+});
+
+/// Languages the app has texts for.
+const supportedLanguageCodes = ['en', 'vi'];
+
+/// The locale chosen in Settings, or null to follow the device. Null also
+/// while settings are loading, so the device language shows first.
+final localeProvider = Provider<Locale?>((ref) {
+  final language =
+      ref.watch(settingsProvider).valueOrNull?.language ?? AppLanguage.system;
+  return switch (language) {
+    AppLanguage.system => null,
+    AppLanguage.en => const Locale('en'),
+    AppLanguage.vi => const Locale('vi'),
+  };
+});
+
+/// The language code the app texts use right now: the chosen language, or
+/// the device language when it is supported, otherwise English. For code
+/// that has no `BuildContext`, such as notification texts.
+final effectiveLanguageCodeProvider = Provider<String>((ref) {
+  final chosen = ref.watch(localeProvider)?.languageCode;
+  if (chosen != null) return chosen;
+  final device = PlatformDispatcher.instance.locale.languageCode;
+  return supportedLanguageCodes.contains(device) ? device : 'en';
 });
 
 final settingsActionsProvider = AsyncNotifierProvider<SettingsActions, void>(
