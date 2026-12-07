@@ -7,6 +7,7 @@ import '../../../../core/failures/failure.dart';
 import '../../../../core/time/clock_provider.dart';
 import '../../../../core/time/local_date_range.dart';
 import '../../../../core/time/local_day.dart';
+import '../../../../shared/formatting/weekday_names.dart';
 import '../../../../shared/widgets/state_views.dart';
 import '../../../../shared/widgets/week_header.dart';
 import '../../domain/entities/habit.dart';
@@ -15,16 +16,6 @@ import '../../domain/entities/habit_rules.dart';
 import '../providers/habit_actions.dart';
 import '../providers/habit_providers.dart';
 import '../widgets/habit_formatting.dart';
-
-const _weekdayNames = [
-  'Monday',
-  'Tuesday',
-  'Wednesday',
-  'Thursday',
-  'Friday',
-  'Saturday',
-  'Sunday',
-];
 
 enum _DayMenu { complete, skip, clear }
 
@@ -229,7 +220,7 @@ class _WeekDays extends ConsumerWidget {
             null => Icons.radio_button_unchecked,
           }),
           title: Text(
-            '${_weekdayNames[day.weekday - 1]}, '
+            '${weekdayName(day.weekday)}, '
             '${localizations.formatShortMonthDay(day)}',
           ),
           subtitle: Text(subtitle),

@@ -12,8 +12,7 @@ Android is the target platform.
 See `.kiro/specs/lifeos-mvp/tasks.md` for the checklist.
 
 - Done: foundation, database (schema v2), task module, schedule module, habit module, today dashboard, weekly review.
-- Next:
-  release preparation.
+- Next: release preparation.
 
 ## Stack
 

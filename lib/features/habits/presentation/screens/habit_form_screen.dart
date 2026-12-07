@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router.dart';
 import '../../../../core/failures/failure.dart';
+import '../../../../shared/formatting/weekday_names.dart';
 import '../../../../shared/widgets/state_views.dart';
 import '../../domain/entities/habit.dart';
 import '../../domain/entities/habit_input.dart';
@@ -13,15 +14,6 @@ import '../widgets/habit_dialogs.dart';
 import '../widgets/habit_formatting.dart';
 
 const _allWeekdays = {1, 2, 3, 4, 5, 6, 7};
-const _weekdayLabels = [
-  'Monday',
-  'Tuesday',
-  'Wednesday',
-  'Thursday',
-  'Friday',
-  'Saturday',
-  'Sunday',
-];
 
 /// Create (`/habits/new`) or edit (`/habits/:id/edit`) a habit.
 ///
@@ -237,7 +229,7 @@ class _HabitFormState extends ConsumerState<_HabitForm> {
                   children: [
                     for (var day = 1; day <= 7; day++)
                       FilterChip(
-                        label: Text(_weekdayLabels[day - 1]),
+                        label: Text(weekdayName(day)),
                         selected: _weekdays.contains(day),
                         onSelected: (selected) => setState(() {
                           if (selected) {

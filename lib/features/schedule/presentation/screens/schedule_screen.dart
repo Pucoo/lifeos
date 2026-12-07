@@ -5,13 +5,13 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router.dart';
 import '../../../../core/time/clock_provider.dart';
 import '../../../../core/time/local_day.dart';
+import '../../../../shared/formatting/weekday_names.dart';
 import '../../../../shared/widgets/state_views.dart';
 import '../../../../shared/widgets/week_header.dart';
 import '../../domain/entities/schedule_entry.dart';
 import '../../domain/entities/schedule_rules.dart';
 import '../providers/schedule_providers.dart';
 import '../widgets/schedule_entry_tile.dart';
-import '../widgets/schedule_formatting.dart';
 
 /// The weekly schedule (Monday to Sunday) with week navigation. Events are
 /// shown per day in chronological order (requirement 3.4).

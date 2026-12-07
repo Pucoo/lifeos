@@ -6,6 +6,7 @@ import '../../../../app/router.dart';
 import '../../../../core/failures/failure.dart';
 import '../../../../core/time/clock_provider.dart';
 import '../../../../core/time/local_day.dart';
+import '../../../../shared/formatting/weekday_names.dart';
 import '../../../../shared/widgets/state_views.dart';
 import '../../domain/entities/schedule_entry.dart';
 import '../../domain/entities/schedule_input.dart';

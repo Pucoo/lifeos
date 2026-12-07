@@ -1,8 +1,7 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/failures/failure.dart';
+import '../../../../shared/providers/action_notifier.dart';
 import '../../domain/entities/schedule_input.dart';
 import 'schedule_providers.dart';
 
@@ -15,31 +14,13 @@ final scheduleActionsProvider = AsyncNotifierProvider<ScheduleActions, void>(
   ScheduleActions.new,
 );
 
-class ScheduleActions extends AsyncNotifier<void> {
-  @override
-  FutureOr<void> build() {}
-
+class ScheduleActions extends ActionNotifier {
   Future<Failure?> create(ScheduleInput input) =>
-      _run(() => ref.read(createScheduleEntryProvider)(input));
+      run(() => ref.read(createScheduleEntryProvider)(input));
 
   Future<Failure?> edit(String id, ScheduleInput input) =>
-      _run(() => ref.read(updateScheduleEntryProvider)(id, input));
+      run(() => ref.read(updateScheduleEntryProvider)(id, input));
 
   Future<Failure?> deactivate(String id) =>
-      _run(() => ref.read(deactivateScheduleEntryProvider)(id));
-
-  Future<Failure?> _run(Future<Object?> Function() action) async {
-    state = const AsyncLoading();
-    try {
-      await action();
-      state = const AsyncData(null);
-      return null;
-    } on Failure catch (failure, stackTrace) {
-      state = AsyncError(failure, stackTrace);
-      return failure;
-    } catch (error, stackTrace) {
-      state = AsyncError(error, stackTrace);
-      rethrow;
-    }
-  }
+      run(() => ref.read(deactivateScheduleEntryProvider)(id));
 }

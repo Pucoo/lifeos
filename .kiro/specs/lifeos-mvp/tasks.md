@@ -140,6 +140,13 @@ Specification decisions: design.md section 14 (assumptions to confirm).
 - [x] Run flutter analyze and flutter test (374 passing). `flutter build apk`
       was not run for Phase 7.
 
+## Cleanup between Phase 7 and 8
+- [x] Share one `ActionNotifier` base for the task, schedule, habit and
+      review action notifiers (was four copies of the same `_run`).
+- [x] Share weekday names in `lib/shared/formatting/weekday_names.dart`
+      (was defined in four places).
+- [x] Run flutter analyze and flutter test (382 passing).
+
 ## Phase 8: Release Preparation
 - [ ] Test offline behavior.
 - [ ] Test app restart persistence.

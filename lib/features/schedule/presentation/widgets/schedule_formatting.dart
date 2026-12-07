@@ -1,18 +1,5 @@
 import 'package:flutter/material.dart';
 
-const _weekdayNames = [
-  'Monday',
-  'Tuesday',
-  'Wednesday',
-  'Thursday',
-  'Friday',
-  'Saturday',
-  'Sunday',
-];
-
-/// English name of an ISO weekday (Monday = 1 ... Sunday = 7).
-String weekdayName(int weekday) => _weekdayNames[weekday - 1];
-
 /// Minute of day as a clock time in the user's 12 or 24 hour format.
 String formatMinuteOfDay(BuildContext context, int minuteOfDay) =>
     MaterialLocalizations.of(

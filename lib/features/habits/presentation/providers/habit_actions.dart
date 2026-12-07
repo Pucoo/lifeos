@@ -1,8 +1,7 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/failures/failure.dart';
+import '../../../../shared/providers/action_notifier.dart';
 import '../../domain/entities/habit_input.dart';
 import '../../domain/entities/habit_log.dart';
 import 'habit_providers.dart';
@@ -16,40 +15,22 @@ final habitActionsProvider = AsyncNotifierProvider<HabitActions, void>(
   HabitActions.new,
 );
 
-class HabitActions extends AsyncNotifier<void> {
-  @override
-  FutureOr<void> build() {}
-
+class HabitActions extends ActionNotifier {
   Future<Failure?> create(HabitInput input) =>
-      _run(() => ref.read(createHabitProvider)(input));
+      run(() => ref.read(createHabitProvider)(input));
 
   Future<Failure?> edit(String id, HabitInput input) =>
-      _run(() => ref.read(updateHabitProvider)(id, input));
+      run(() => ref.read(updateHabitProvider)(id, input));
 
   Future<Failure?> deactivate(String id) =>
-      _run(() => ref.read(deactivateHabitProvider)(id));
+      run(() => ref.read(deactivateHabitProvider)(id));
 
   Future<Failure?> setLog(
     String habitId,
     DateTime date,
     HabitLogStatus status,
-  ) => _run(() => ref.read(setHabitLogProvider)(habitId, date, status));
+  ) => run(() => ref.read(setHabitLogProvider)(habitId, date, status));
 
   Future<Failure?> clearLog(String habitId, DateTime date) =>
-      _run(() => ref.read(clearHabitLogProvider)(habitId, date));
-
-  Future<Failure?> _run(Future<Object?> Function() action) async {
-    state = const AsyncLoading();
-    try {
-      await action();
-      state = const AsyncData(null);
-      return null;
-    } on Failure catch (failure, stackTrace) {
-      state = AsyncError(failure, stackTrace);
-      return failure;
-    } catch (error, stackTrace) {
-      state = AsyncError(error, stackTrace);
-      rethrow;
-    }
-  }
+      run(() => ref.read(clearHabitLogProvider)(habitId, date));
 }
