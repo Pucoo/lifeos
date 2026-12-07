@@ -114,12 +114,18 @@ Specification decisions: design.md section 12 (assumptions to confirm).
       was not run for Phase 5.
 
 ## Phase 6: Today Dashboard
-- [ ] Combine today's schedule.
-- [ ] Combine today's tasks (via the task domain repository).
-- [ ] Combine today's habits.
-- [ ] Build dashboard UI.
-- [ ] Add completion progress.
-- [ ] Add empty and error states.
+
+Specification decisions: design.md section 13 (assumptions to confirm).
+
+- [x] Combine today's schedule.
+- [x] Combine today's tasks (via the task domain repository).
+- [x] Combine today's habits.
+- [x] Build dashboard UI.
+- [x] Add completion progress.
+- [x] Add empty and error states.
+- [x] Write dashboard tests.
+- [x] Run flutter analyze and flutter test (322 passing). `flutter build apk`
+      was not run for Phase 6.
 
 ## Phase 7: Weekly Review
 - [ ] Calculate weekly task statistics using `completedAtUtcMs`

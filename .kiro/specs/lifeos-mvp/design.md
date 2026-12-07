@@ -337,6 +337,7 @@ Dashboard combines:
 Do not duplicate source data in dashboard tables.
 
 The Today screen also offers the "View All Tasks" action (section 3).
+Details of the dashboard are in section 13.
 
 ## 9. Error Handling
 
@@ -588,3 +589,59 @@ duplicates, clear, weekday replacement keeping logs, deactivate, ordering,
 foreign-key behavior, repository tests with an in-memory database, and
 widget tests for loading, error, empty and success states of the list,
 detail and form.
+
+## 13. Today Dashboard (Phase 6)
+
+No schema change and no new repository. The dashboard reads the task,
+schedule and habit data through those features' own providers.
+
+### 13.1 Layout and ownership
+
+The Today screen (`features/dashboard`) shows, in order: the full date and
+weekday (requirement 1.1), the progress card, then three sections. Each
+section is owned by its feature, as `TodayTasksSection` already was:
+
+- Today's schedule (`features/schedule`): active events of the day in
+  start time order. A "View Schedule" button opens the Schedule tab.
+- Today's tasks (`features/tasks`): non-archived tasks due today, with the
+  "View All Tasks" button (requirements 1.3 and 1.7).
+- Today's habits (`features/habits`): active habits scheduled today that can
+  be logged, with the same check-in as the Habits list (checkbox and menu).
+  A "View Habits" button opens the Habits tab.
+
+Each section handles its own loading, error (with retry), empty and success
+states, so a failure in one section does not hide the others. The empty
+texts are "No events today.", "No tasks due today." and "No habits scheduled
+today." (requirement 1.6).
+
+Overdue tasks are not listed on Today. They stay on the Tasks screen
+(assumption, requirement 1.3 asks for tasks due today).
+
+### 13.2 Progress
+
+`calculateTodayProgress` (dashboard domain) is a pure function:
+
+- Every non-archived task due today counts. It is completed when done.
+- Every habit that can be logged today counts. It is completed when
+  today's log is completed.
+- A habit skipped today is left out of both numbers, so a conscious skip is
+  not shown as unfinished (assumption, in line with "sustainable habits
+  over productivity pressure").
+- Schedule events are not part of progress: they have no done state.
+- `ratio` is absent when the total is 0. The card then says "Nothing planned
+  for today." Otherwise it shows "X of Y done today" and a progress bar.
+
+The progress provider combines the streams the sections already watch
+(tasks due today, active habits, this week's habit logs), so there is no
+extra query and no duplicated data. It is loading until all three have a
+value and an error as soon as one fails. On error the card says progress
+is unavailable and the failing section shows the message with a retry.
+
+### 13.3 Tests
+
+Progress calculation (tasks, habits, skipped, archived, inactive, created
+today, other days and habits, no ratio), and widget tests for the empty
+state, all sections together with ordering, progress updating after
+completing a task or a habit, skipping a habit, loading, error with retry
+for a section and for habits, the generic message for unexpected errors,
+the tab buttons and opening an event.
