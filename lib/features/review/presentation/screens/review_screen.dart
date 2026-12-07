@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../../app/router.dart';
 import '../../../../core/time/clock_provider.dart';
 import '../../../../core/time/local_date_range.dart';
 import '../../../../core/time/local_day.dart';
@@ -10,6 +12,7 @@ import '../../../habits/presentation/providers/habit_providers.dart';
 import '../providers/review_providers.dart';
 import '../widgets/weekly_notes_card.dart';
 import '../widgets/weekly_statistics_cards.dart';
+import '../../../../shared/theme/app_spacing.dart';
 
 /// The weekly review: tasks completed, habit completion and notes for one
 /// week at a time (requirements 5.1 to 5.4).
@@ -54,8 +57,34 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
           ),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.m,
+                AppSpacing.s,
+                AppSpacing.m,
+                AppSpacing.l,
+              ),
               children: [
+                Card(
+                  child: Column(
+                    children: [
+                      ListTile(
+                        leading: const Icon(Icons.nights_stay_outlined),
+                        title: const Text('Daily wrap-up'),
+                        subtitle: const Text('Close today in a few minutes'),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => context.push(AppRoutes.wrapUp),
+                      ),
+                      ListTile(
+                        leading: const Icon(Icons.update),
+                        title: const Text('Rolling review'),
+                        subtitle: const Text('The last few days at a glance'),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => context.push(AppRoutes.rollingReview),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.m),
                 statistics.when(
                   loading: () => const LoadingView(),
                   error: (error, _) =>
@@ -63,12 +92,12 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
                   data: (statistics) => Column(
                     children: [
                       CompletedTasksCard(statistics: statistics),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: AppSpacing.m),
                       HabitStatisticsCard(statistics: statistics),
                     ],
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpacing.m),
                 review.when(
                   loading: () => const LoadingView(),
                   error: (error, _) => ErrorView(

@@ -101,6 +101,9 @@ void main() {
       );
       await pumpTaskApp(tester, repository);
 
+      // Today has more blocks above the tasks since 1.0, so scroll first.
+      await tester.ensureVisible(find.byType(Checkbox));
+      await tester.pumpAndSettle();
       await tester.tap(find.byType(Checkbox));
       await tester.pumpAndSettle();
 

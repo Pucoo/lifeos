@@ -39,6 +39,11 @@ class ScheduleLocalDataSource {
     return query.watch();
   }
 
+  /// Every active row.
+  Stream<List<ScheduleEntry>> watchActive() => (_db.select(
+    _db.scheduleEntries,
+  )..where((e) => e.isActive.equals(true))).watch();
+
   Future<ScheduleEntry?> find(String id) => (_db.select(
     _db.scheduleEntries,
   )..where((e) => e.id.equals(id))).getSingleOrNull();

@@ -16,6 +16,10 @@ abstract interface class ScheduleRepository {
   /// `compareScheduleEntries`.
   Stream<List<ScheduleEntry>> watchWeeklySchedule(DateTime weekStart);
 
+  /// Every active entry, recurring or one-time, ordered by
+  /// `compareScheduleEntries`. Used to plan reminders.
+  Stream<List<ScheduleEntry>> watchActiveEntries();
+
   /// Returns the entry, active or not.
   Future<ScheduleEntry> getEntry(String id);
 

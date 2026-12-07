@@ -48,6 +48,10 @@ class FakeScheduleRepository implements ScheduleRepository {
   }
 
   @override
+  Stream<List<ScheduleEntry>> watchActiveEntries() =>
+      _watch(() => _sorted(entries.values.where((e) => e.isActive)));
+
+  @override
   Future<ScheduleEntry> getEntry(String id) async {
     final entry = entries[id];
     if (entry == null) throw const NotFoundFailure('Event not found.');
@@ -72,6 +76,7 @@ class FakeScheduleRepository implements ScheduleRepository {
       date: entry.date,
       startMinuteOfDay: entry.startMinuteOfDay,
       endMinuteOfDay: entry.endMinuteOfDay,
+      reminderOffsetMinutes: entry.reminderOffsetMinutes,
       isActive: existing.isActive,
       createdAt: existing.createdAt,
       updatedAt: entry.updatedAt,
@@ -91,6 +96,7 @@ class FakeScheduleRepository implements ScheduleRepository {
       date: existing.date,
       startMinuteOfDay: existing.startMinuteOfDay,
       endMinuteOfDay: existing.endMinuteOfDay,
+      reminderOffsetMinutes: existing.reminderOffsetMinutes,
       isActive: false,
       createdAt: existing.createdAt,
       updatedAt: updatedAt,

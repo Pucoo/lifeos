@@ -161,7 +161,7 @@ Specification decisions: design.md section 14 (assumptions to confirm).
 - [x] Run flutter analyze (no errors; remaining infos are the
       `material.dart` deprecation).
 - [x] Run flutter test (451 passing).
-- [~] Configure release signing: `build.gradle.kts` reads
+- [ ] Configure release signing: `build.gradle.kts` reads
       `android/key.properties`; without it the release is unsigned. The
       keystore itself is still to be created by the user.
 - [x] Remove `sqlite3_flutter_libs` (no-op since sqlite3 3.x).

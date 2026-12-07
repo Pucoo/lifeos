@@ -8,6 +8,7 @@ import '../../../../core/time/local_day.dart';
 import '../../../../shared/widgets/state_views.dart';
 import '../providers/schedule_providers.dart';
 import 'schedule_entry_tile.dart';
+import '../../../../shared/theme/app_spacing.dart';
 
 /// Today's events in start time order plus a link to the Schedule tab,
 /// shown on the Today screen (requirements 1.2 and 1.6).
@@ -26,7 +27,12 @@ class TodayScheduleSection extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.m,
+              AppSpacing.s,
+              AppSpacing.s,
+              0,
+            ),
             child: Wrap(
               alignment: WrapAlignment.spaceBetween,
               crossAxisAlignment: WrapCrossAlignment.center,
@@ -50,7 +56,12 @@ class TodayScheduleSection extends ConsumerWidget {
             ),
             data: (entries) => entries.isEmpty
                 ? const Padding(
-                    padding: EdgeInsets.fromLTRB(16, 8, 16, 16),
+                    padding: EdgeInsets.fromLTRB(
+                      AppSpacing.m,
+                      AppSpacing.s,
+                      AppSpacing.m,
+                      AppSpacing.m,
+                    ),
                     child: Text('No events today.'),
                   )
                 : Column(

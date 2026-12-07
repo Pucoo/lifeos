@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/time/local_day.dart';
+import '../../shared/theme/app_spacing.dart';
 
 /// Previous/next week buttons around the week's date range, with a
 /// "This week" button when another week is shown.
@@ -27,7 +28,7 @@ class WeekHeader extends StatelessWidget {
         '${localizations.formatShortMonthDay(weekStart)} – '
         '${localizations.formatShortMonthDay(addLocalDays(weekStart, 6))}';
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s),
       child: Row(
         children: [
           IconButton(

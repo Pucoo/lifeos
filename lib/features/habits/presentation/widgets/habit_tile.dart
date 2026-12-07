@@ -12,6 +12,7 @@ import '../../domain/entities/habit_rules.dart';
 import '../providers/habit_actions.dart';
 import 'habit_dialogs.dart';
 import 'habit_formatting.dart';
+import '../../../../shared/theme/app_spacing.dart';
 
 enum _HabitMenu { complete, skip, clear, edit, remove }
 
@@ -88,7 +89,7 @@ class HabitTile extends ConsumerWidget {
               ),
             )
           : const Padding(
-              padding: EdgeInsets.all(12),
+              padding: EdgeInsets.all(AppSpacing.sm),
               child: Icon(
                 Icons.event_busy_outlined,
                 semanticLabel: 'Not scheduled today',

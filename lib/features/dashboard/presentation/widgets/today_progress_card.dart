@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../shared/widgets/state_views.dart';
 import '../providers/dashboard_providers.dart';
+import '../../../../shared/theme/app_spacing.dart';
 
 /// "2 of 5 done today" with a progress bar (requirement 1.5). Shows a calm
 /// message when nothing is planned (requirement 1.6).
@@ -16,7 +17,7 @@ class TodayProgressCard extends ConsumerWidget {
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpacing.m),
         child: progress.when(
           loading: () => const LoadingView(),
           // The sections below show the error with a retry action.
@@ -39,7 +40,7 @@ class TodayProgressCard extends ConsumerWidget {
                   '${progress.completed} of ${progress.total} done today',
                   style: theme.textTheme.titleMedium,
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpacing.s),
                 LinearProgressIndicator(
                   value: ratio,
                   semanticsLabel: 'Progress today',

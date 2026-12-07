@@ -27,7 +27,7 @@ void main() {
     final states = <AsyncValue<void>>[];
     container.listen(_provider, (_, next) => states.add(next));
 
-    await actions().run(() async => null);
+    await actions().run(() async {});
 
     expect(states.first, isA<AsyncLoading<void>>());
     expect(states.last, isA<AsyncData<void>>());
@@ -54,7 +54,7 @@ void main() {
 
   test('a later success clears the error', () async {
     await actions().run(() async => throw const DatabaseFailure('x'));
-    await actions().run(() async => null);
+    await actions().run(() async {});
     expect(container.read(_provider).hasError, isFalse);
   });
 }

@@ -31,6 +31,7 @@ class UpdateScheduleEntry {
       date: content.date,
       startMinuteOfDay: content.startMinuteOfDay,
       endMinuteOfDay: content.endMinuteOfDay,
+      reminderOffsetMinutes: content.reminderOffsetMinutes,
       createdAt: existing.createdAt,
       updatedAt: _clock().toUtc(),
     );

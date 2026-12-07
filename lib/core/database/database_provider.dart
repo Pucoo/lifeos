@@ -2,13 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app_database.dart';
 
-/// Provides the single [AppDatabase] instance for the app's lifetime.
+/// Provides the single [AppDatabase] instance.
 ///
 /// UI code must never import Drift types directly; it depends on
-/// repositories (added in later phases) that in turn depend on this
-/// provider.
+/// repositories that in turn depend on this provider. A restore closes the
+/// database and invalidates this provider, so every repository reopens on
+/// the restored file.
 final appDatabaseProvider = Provider<AppDatabase>((ref) {
   final db = AppDatabase();
-  ref.onDispose(db.close);
+  ref.onDispose(db.closeOnce);
   return db;
 });

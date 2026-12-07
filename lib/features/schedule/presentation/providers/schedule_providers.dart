@@ -61,6 +61,12 @@ final scheduleForDateProvider = StreamProvider.autoDispose
           WatchScheduleForDate(ref.watch(scheduleRepositoryProvider))(date),
     );
 
+/// Every active entry, for reminder planning.
+final activeScheduleEntriesProvider =
+    StreamProvider.autoDispose<List<ScheduleEntry>>(
+      (ref) => ref.watch(scheduleRepositoryProvider).watchActiveEntries(),
+    );
+
 /// One entry, for the edit screen.
 final scheduleEntryProvider = FutureProvider.autoDispose
     .family<ScheduleEntry, String>(

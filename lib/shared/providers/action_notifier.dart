@@ -14,7 +14,7 @@ abstract class ActionNotifier extends AsyncNotifier<void> {
   @override
   FutureOr<void> build() {}
 
-  Future<Failure?> run(Future<Object?> Function() action) async {
+  Future<Failure?> run(Future<void> Function() action) async {
     state = const AsyncLoading();
     try {
       await action();

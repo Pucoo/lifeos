@@ -409,7 +409,7 @@ void main() {
 
   group('Schema', () {
     test('opens at the current schema version with all tables', () async {
-      expect(db.schemaVersion, 2);
+      expect(db.schemaVersion, 3);
       // A simple smoke check that every declared table is queryable, i.e.
       // onCreate ran m.createAll() successfully for the full schema.
       await db.select(db.tasks).get();
@@ -418,6 +418,10 @@ void main() {
       await db.select(db.habitScheduleDays).get();
       await db.select(db.habitLogs).get();
       await db.select(db.weeklyReviews).get();
+      await db.select(db.captures).get();
+      await db.select(db.dailyNotes).get();
+      await db.select(db.dailyPriorities).get();
+      await db.select(db.appSettings).get();
     });
   });
 }

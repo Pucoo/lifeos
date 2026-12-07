@@ -12,6 +12,7 @@ import '../../domain/entities/schedule_entry.dart';
 import '../../domain/entities/schedule_rules.dart';
 import '../providers/schedule_providers.dart';
 import '../widgets/schedule_entry_tile.dart';
+import '../../../../shared/theme/app_spacing.dart';
 
 /// The weekly schedule (Monday to Sunday) with week navigation. Events are
 /// shown per day in chronological order (requirement 3.4).
@@ -101,7 +102,12 @@ class _WeekList extends StatelessWidget {
       final dayEntries = entriesForDay(entries, day);
       children.add(
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.m,
+            AppSpacing.m,
+            AppSpacing.m,
+            AppSpacing.xs,
+          ),
           child: Text(
             '${weekdayName(day.weekday)}, '
             '${localizations.formatShortMonthDay(day)}'
@@ -115,7 +121,7 @@ class _WeekList extends StatelessWidget {
       if (dayEntries.isEmpty) {
         children.add(
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.m),
             child: Text(
               'No events',
               style: theme.textTheme.bodyMedium?.copyWith(
@@ -131,7 +137,7 @@ class _WeekList extends StatelessWidget {
       }
     }
     return ListView(
-      padding: const EdgeInsets.only(bottom: 88),
+      padding: const EdgeInsets.only(bottom: AppSpacing.fabClearance),
       children: children,
     );
   }

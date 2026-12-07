@@ -1,6 +1,13 @@
 import 'package:go_router/go_router.dart';
 
+import '../features/capture/presentation/screens/inbox_screen.dart';
+import '../features/capture/presentation/widgets/quick_capture_sheet.dart';
 import '../features/dashboard/presentation/screens/today_screen.dart';
+import '../features/reminders/presentation/screens/reminder_settings_screen.dart';
+import '../features/review/presentation/screens/daily_wrap_up_screen.dart';
+import '../features/review/presentation/screens/rolling_review_screen.dart';
+import '../features/settings/presentation/screens/settings_screen.dart';
+import '../shared/widgets/bottom_sheet_page.dart';
 import '../features/habits/presentation/screens/habit_detail_screen.dart';
 import '../features/habits/presentation/screens/habit_form_screen.dart';
 import '../features/habits/presentation/screens/habits_screen.dart';
@@ -34,6 +41,14 @@ class AppRoutes {
   static String habitDetail(String id) => '/habits/${Uri.encodeComponent(id)}';
   static String editHabit(String id) =>
       '/habits/${Uri.encodeComponent(id)}/edit';
+
+  // 1.0 screens, outside the tab shell.
+  static const capture = '/capture';
+  static const inbox = '/inbox';
+  static const wrapUp = '/wrap-up';
+  static const rollingReview = '/rolling-review';
+  static const settings = '/settings';
+  static const reminderSettings = '/settings/reminders';
 }
 
 final GoRouter appRouter = GoRouter(
@@ -106,6 +121,35 @@ final GoRouter appRouter = GoRouter(
       path: '/schedule/:id/edit',
       builder: (context, state) =>
           ScheduleFormScreen(entryId: state.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: AppRoutes.capture,
+      pageBuilder: (context, state) => BottomSheetPage<bool>(
+        key: state.pageKey,
+        child: const QuickCaptureSheet(),
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.inbox,
+      builder: (context, state) => const InboxScreen(),
+    ),
+    GoRoute(
+      path: AppRoutes.wrapUp,
+      builder: (context, state) => const DailyWrapUpScreen(),
+    ),
+    GoRoute(
+      path: AppRoutes.rollingReview,
+      builder: (context, state) => const RollingReviewScreen(),
+    ),
+    GoRoute(
+      path: AppRoutes.settings,
+      builder: (context, state) => const SettingsScreen(),
+      routes: [
+        GoRoute(
+          path: 'reminders',
+          builder: (context, state) => const ReminderSettingsScreen(),
+        ),
+      ],
     ),
     GoRoute(
       path: AppRoutes.tasks,

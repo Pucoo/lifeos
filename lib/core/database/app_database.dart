@@ -1,10 +1,7 @@
-import 'dart:io';
-
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
 
+import 'database_file.dart';
 import 'tables.dart';
 
 part 'app_database.g.dart';
@@ -15,6 +12,8 @@ part 'app_database.g.dart';
 /// - Version 1: the MVP schema (Tasks, ScheduleEntries, Habits,
 ///   HabitScheduleDays, HabitLogs, WeeklyReviews).
 /// - Version 2: adds nullable `tasks.completedAtUtcMs`.
+/// - Version 3: adds Captures, DailyNotes, DailyPriorities, AppSettings and
+///   nullable `schedule_entries.reminderOffsetMinutes`.
 /// - Migration tests build old versions from SQL fixtures in
 ///   `test/fixtures/database/`.
 /// - Every future schema change bumps `schemaVersion` and adds a dedicated
@@ -30,13 +29,17 @@ part 'app_database.g.dart';
     HabitScheduleDays,
     HabitLogs,
     WeeklyReviews,
+    Captures,
+    DailyNotes,
+    DailyPriorities,
+    AppSettings,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -50,16 +53,36 @@ class AppDatabase extends _$AppDatabase {
       if (from < 2) {
         await m.addColumn(tasks, tasks.completedAtUtcMs);
       }
+      // Version 3: new tables plus nullable
+      // schedule_entries.reminderOffsetMinutes. Additive only: existing
+      // entries get NULL (no reminder) and no row is rewritten.
+      if (from < 3) {
+        await m.addColumn(
+          scheduleEntries,
+          scheduleEntries.reminderOffsetMinutes,
+        );
+        await m.createTable(captures);
+        await m.createTable(dailyNotes);
+        await m.createTable(dailyPriorities);
+        await m.createTable(appSettings);
+        await m.createIndex(idxCapturesStatus);
+        await m.createIndex(idxDailyPrioritiesLocalDate);
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
     },
   );
 
+  Future<void>? _closing;
+
+  /// Closes the database once. Later calls return the same future, so the
+  /// provider's dispose and a restore can both close it safely.
+  Future<void> closeOnce() => _closing ??= close();
+
   static QueryExecutor _openConnection() {
     return LazyDatabase(() async {
-      final dbFolder = await getApplicationDocumentsDirectory();
-      final file = File(p.join(dbFolder.path, 'lifeos.sqlite'));
+      final file = await lifeosDatabaseFile();
       return NativeDatabase.createInBackground(file);
     });
   }

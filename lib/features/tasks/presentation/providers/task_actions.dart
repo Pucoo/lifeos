@@ -31,4 +31,7 @@ class TaskActions extends ActionNotifier {
 
   Future<Failure?> restore(String id) =>
       run(() => ref.read(restoreTaskProvider)(id));
+
+  Future<Failure?> reschedule(String id, DateTime dueDate) =>
+      run(() => ref.read(rescheduleTaskProvider)(id, dueDate));
 }

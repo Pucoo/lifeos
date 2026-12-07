@@ -12,6 +12,7 @@ import '../../domain/entities/task_input.dart';
 import '../providers/task_actions.dart';
 import '../providers/task_providers.dart';
 import '../widgets/task_formatting.dart';
+import '../../../../shared/theme/app_spacing.dart';
 
 /// Create (`/tasks/new`) or edit (`/tasks/:id/edit`) a task.
 ///
@@ -231,7 +232,7 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
         child: Form(
           key: _formKey,
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(AppSpacing.m),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -244,7 +245,7 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
                   validator: (value) =>
                       _validate(() => normalizeTaskTitle(value ?? '')),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpacing.s),
                 TextFormField(
                   controller: _description,
                   minLines: 2,
@@ -252,9 +253,9 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
                   textCapitalization: TextCapitalization.sentences,
                   decoration: const InputDecoration(labelText: 'Description'),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpacing.m),
                 Text('Priority', style: theme.textTheme.labelLarge),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpacing.s),
                 SegmentedButton<TaskPriority>(
                   segments: [
                     for (final priority in TaskPriority.values)
@@ -267,7 +268,7 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
                   onSelectionChanged: (selected) =>
                       setState(() => _priority = selected.single),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpacing.m),
                 TextFormField(
                   controller: _area,
                   maxLength: taskAreaMaxLength,
@@ -291,9 +292,9 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
                       ),
                   ],
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpacing.m),
                 Text('Due date', style: theme.textTheme.labelLarge),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpacing.s),
                 Row(
                   children: [
                     Expanded(
@@ -319,7 +320,7 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
                       ),
                   ],
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: AppSpacing.l),
                 FilledButton(
                   onPressed: _saving ? null : _save,
                   child: const Text('Save'),

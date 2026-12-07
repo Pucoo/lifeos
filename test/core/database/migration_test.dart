@@ -1,4 +1,5 @@
-// Migration tests for schema version 1 -> 2 (design.md section 4.2 and 10).
+// Migration tests from schema version 1 to the current version (design.md
+// section 4.2 and 10). Version 2 to 3 is in migration_v2_test.dart.
 //
 // Old databases are built from the hand-built SQL fixture
 // test/fixtures/database/v1_schema.sql with PRAGMA user_version = 1, so
@@ -137,9 +138,9 @@ void main() {
   });
 
   group('Migration v1 -> v2', () {
-    test('upgrades user_version to 2', () async {
+    test('upgrades user_version to the current version', () async {
       final version = await db.customSelect('PRAGMA user_version').getSingle();
-      expect(version.data.values.single, 2);
+      expect(version.data.values.single, db.schemaVersion);
     });
 
     test('keeps existing tasks in all four statuses', () async {
@@ -295,7 +296,7 @@ void main() {
       );
     });
 
-    test('produces the same schema as a fresh v2 database', () async {
+    test('produces the same schema as a fresh database', () async {
       final fresh = AppDatabase(NativeDatabase.memory());
       addTearDown(fresh.close);
 

@@ -16,6 +16,7 @@ import '../../domain/entities/habit_rules.dart';
 import '../providers/habit_actions.dart';
 import '../providers/habit_providers.dart';
 import '../widgets/habit_formatting.dart';
+import '../../../../shared/theme/app_spacing.dart';
 
 enum _DayMenu { complete, skip, clear }
 
@@ -175,7 +176,12 @@ class _WeekDays extends ConsumerWidget {
 
     final children = <Widget>[
       Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.m,
+          AppSpacing.s,
+          AppSpacing.m,
+          AppSpacing.s,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -184,14 +190,14 @@ class _WeekDays extends ConsumerWidget {
               style: theme.textTheme.titleMedium,
             ),
             if (ratio != null) ...[
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.s),
               LinearProgressIndicator(
                 value: ratio,
                 semanticsLabel: 'Weekly completion',
               ),
             ],
             if (habit.description != null) ...[
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.s),
               Text(habit.description!, style: theme.textTheme.bodyMedium),
             ],
           ],
@@ -268,7 +274,7 @@ class _WeekDays extends ConsumerWidget {
       );
     }
     return ListView(
-      padding: const EdgeInsets.only(bottom: 24),
+      padding: const EdgeInsets.only(bottom: AppSpacing.l),
       children: children,
     );
   }

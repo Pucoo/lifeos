@@ -1,8 +1,10 @@
-// The weekly routine from docs/weekly-routine.md as seed data.
+// The personal weekly schedule from
+// .kiro/specs/lifeos-v1-polish/requirements.md, Appendix A, as seed data.
 //
 // Weekdays use the ISO convention: Monday = 1 ... Sunday = 7. Times are
-// local "HH:mm" strings. Lines of the routine without an end time (bedtime,
-// "evening: free") are not schedule entries; bedtime is a habit instead.
+// local "HH:mm" strings. Blocks with the same time and title on several days
+// are one entry with several weekdays. Wake-up and bedtime are not separate
+// entries: the first and last block of each day already cover them.
 
 /// One recurring schedule entry, repeated on each of [weekdays].
 class SeedScheduleEntry {
@@ -31,154 +33,120 @@ class SeedHabit {
 }
 
 const _monToFri = {1, 2, 3, 4, 5};
+const _monToThu = {1, 2, 3, 4};
+const _sportsDays = {1, 3};
+const _tueThu = {2, 4};
 const _tueThuFri = {2, 4, 5};
+const _weekend = {6, 7};
 
 const seedScheduleEntries = <SeedScheduleEntry>[
   // Morning, Monday to Friday.
-  SeedScheduleEntry(_monToFri, '06:00', '06:20', 'Wake up, personal hygiene'),
-  SeedScheduleEntry(
-    _monToFri,
-    '06:20',
-    '06:50',
-    'English: new material',
-    '25-30 minutes.',
-  ),
-  SeedScheduleEntry(
-    _monToFri,
-    '06:50',
-    '07:30',
-    'Breakfast, prepare food and work items',
-  ),
-  SeedScheduleEntry(_monToFri, '07:40', '08:00', 'Travel to the office'),
-  SeedScheduleEntry(
-    _monToFri,
-    '08:00',
-    '12:00',
-    'Main work',
-    'Listen to English during suitable tasks.',
-  ),
-  SeedScheduleEntry(
-    _monToFri,
-    '12:00',
-    '13:00',
-    'Lunch and rest',
-    'Optionally read 15 minutes.',
-  ),
-  // Afternoon work ends at a different time on Monday and Wednesday.
-  SeedScheduleEntry(
-    {1},
-    '13:00',
-    '17:35',
-    'Main work',
-    'Code the personal project in suitable free time.',
-  ),
-  SeedScheduleEntry(
-    {3},
-    '13:00',
-    '17:00',
-    'Main work',
-    'Finish on time on purpose.',
-  ),
-  SeedScheduleEntry(
-    _tueThuFri,
-    '13:00',
-    '18:00',
-    'Main work',
-    'If there is suitable free time, 30-45 minutes on the personal project.',
-  ),
-  SeedScheduleEntry(_tueThuFri, '18:00', '18:20', 'Travel home'),
+  SeedScheduleEntry(_monToFri, '06:00', '06:30', 'Wake up, personal hygiene'),
+  SeedScheduleEntry(_monToFri, '06:30', '07:00', 'English'),
+  SeedScheduleEntry(_monToThu, '07:00', '07:40', 'Breakfast, get ready'),
+  SeedScheduleEntry(_monToThu, '07:40', '08:00', 'Travel'),
+  SeedScheduleEntry({5}, '07:00', '08:00', 'Breakfast, get ready, travel'),
+  SeedScheduleEntry(_monToFri, '08:00', '12:00', 'Work'),
+  SeedScheduleEntry(_monToFri, '12:00', '13:00', 'Lunch, rest'),
 
-  // Monday: football.
-  SeedScheduleEntry({1}, '17:35', '18:00', 'Travel to the pitch'),
+  // Afternoon work ends earlier on sports days.
+  SeedScheduleEntry({1}, '13:00', '17:30', 'Work'),
+  SeedScheduleEntry({3}, '13:00', '17:00', 'Work'),
+  SeedScheduleEntry(_tueThuFri, '13:00', '18:00', 'Work'),
+
+  // Monday: football. Wednesday: badminton.
+  SeedScheduleEntry({1}, '17:30', '18:00', 'Travel, get ready'),
   SeedScheduleEntry({1}, '18:00', '19:30', 'Football'),
-  SeedScheduleEntry({1}, '19:30', '20:15', 'Dinner, shower'),
-  SeedScheduleEntry({1}, '20:15', '20:35', 'Prepare meals for Tuesday'),
-  SeedScheduleEntry({1}, '20:35', '21:00', 'Reading, relax'),
-
-  // Tuesday: product coding.
-  SeedScheduleEntry({2}, '18:20', '19:00', 'Dinner, rest'),
-  SeedScheduleEntry({2}, '19:00', '20:30', 'Code extension/app/web'),
-  SeedScheduleEntry({2}, '20:30', '20:50', 'Reading'),
-  SeedScheduleEntry({2}, '20:50', '21:15', 'Prepare meals for Wednesday'),
-
-  // Wednesday: badminton.
-  SeedScheduleEntry({3}, '17:00', '17:30', 'Travel to the court'),
+  SeedScheduleEntry({3}, '17:00', '17:30', 'Travel, get ready'),
   SeedScheduleEntry({3}, '17:30', '19:30', 'Badminton'),
-  SeedScheduleEntry({3}, '19:30', '20:15', 'Dinner, shower'),
-  SeedScheduleEntry({3}, '20:15', '20:35', 'Prepare meals for Thursday'),
-  SeedScheduleEntry({3}, '20:35', '21:00', 'Rest, light reading'),
+  SeedScheduleEntry(_sportsDays, '19:30', '20:15', 'Home, shower, dinner'),
+  SeedScheduleEntry(
+    _sportsDays,
+    '20:15',
+    '20:45',
+    'Daily meal prep',
+    'For the next day.',
+  ),
+  SeedScheduleEntry(_sportsDays, '20:45', '21:15', 'Rest'),
+  SeedScheduleEntry(_sportsDays, '21:15', '21:45', 'Light reading'),
+  SeedScheduleEntry(
+    _sportsDays,
+    '21:45',
+    '22:30',
+    'Prepare for tomorrow, relax',
+  ),
 
-  // Thursday: content.
-  SeedScheduleEntry({4}, '18:20', '19:00', 'Dinner, rest'),
+  // Tuesday: coding. Thursday: content. Friday: wrap-up.
+  SeedScheduleEntry(_tueThuFri, '18:00', '18:30', 'Travel'),
+  SeedScheduleEntry(_tueThuFri, '18:30', '19:00', 'Dinner'),
+  SeedScheduleEntry(
+    _tueThu,
+    '19:00',
+    '19:30',
+    'Daily meal prep',
+    'For the next day.',
+  ),
+  SeedScheduleEntry({2}, '19:30', '20:45', 'Coding / LifeOS'),
   SeedScheduleEntry(
     {4},
-    '19:00',
-    '20:15',
-    'Content: script, film or edit video',
-    'TikTok/YouTube.',
+    '19:30',
+    '20:45',
+    'Content: TikTok / YouTube',
+    'Ideas, script or editing.',
   ),
-  SeedScheduleEntry({4}, '20:15', '20:35', 'Reading'),
-  SeedScheduleEntry({4}, '20:35', '21:00', 'Prepare meals for Friday'),
-
-  // Friday: strength training.
-  SeedScheduleEntry({5}, '18:20', '18:50', 'Light snack, rest'),
-  SeedScheduleEntry({5}, '18:50', '19:30', 'Light run or strength training'),
-  SeedScheduleEntry({5}, '19:30', '20:15', 'Shower, dinner'),
+  SeedScheduleEntry(_tueThu, '20:45', '21:15', 'Reading'),
+  SeedScheduleEntry(_tueThu, '21:15', '22:00', 'Free time'),
+  SeedScheduleEntry(_tueThu, '22:00', '22:30', 'Prepare for tomorrow'),
   SeedScheduleEntry(
     {5},
-    '20:15',
-    '21:00',
-    'Relax, reading',
-    'Coding is not required. Prefer rest.',
+    '19:00',
+    '19:30',
+    'Daily meal prep',
+    'For Saturday, if needed.',
   ),
+  SeedScheduleEntry({5}, '19:30', '20:00', 'Review the work week'),
+  SeedScheduleEntry({5}, '20:00', '22:30', 'Entertainment, rest'),
 
-  // Saturday: project day.
-  SeedScheduleEntry({6}, '06:00', '07:40', 'Morning routine, English'),
-  SeedScheduleEntry({6}, '08:00', '12:00', 'Office work'),
-  SeedScheduleEntry({6}, '12:00', '13:30', 'Lunch and rest'),
+  // Bedtime, Monday to Friday (sleep at 23:00).
+  SeedScheduleEntry(_monToFri, '22:30', '23:00', 'Get ready for bed'),
+
+  // Saturday: flexible.
+  SeedScheduleEntry(_weekend, '06:00', '07:00', 'Wake up, breakfast'),
   SeedScheduleEntry(
     {6},
-    '13:30',
-    '16:00',
-    'Code personal product',
-    'Deep focus.',
+    '07:00',
+    '12:00',
+    'Work if needed / personal learning',
+    'On a work morning, do not move personal activities to the afternoon. '
+        'Prefer rest.',
   ),
-  SeedScheduleEntry({6}, '16:00', '17:00', 'Light exercise or rest'),
-  SeedScheduleEntry({6}, '17:00', '18:00', 'Film or finish content'),
+  SeedScheduleEntry({6}, '12:00', '13:30', 'Lunch, rest'),
+  SeedScheduleEntry({6}, '13:30', '18:00', 'Personal time, relax'),
+  SeedScheduleEntry({6}, '18:00', '18:30', 'Dinner'),
+  SeedScheduleEntry(
+    {6},
+    '18:30',
+    '19:00',
+    'Prepare food for Sunday',
+    'If needed.',
+  ),
+  SeedScheduleEntry({6}, '19:00', '22:30', 'Free time, entertainment'),
 
-  // Sunday: recovery.
-  SeedScheduleEntry({7}, '06:30', '08:00', 'Sleep in, breakfast, relax'),
-  SeedScheduleEntry(
-    {7},
-    '08:00',
-    '09:00',
-    'Walk or light exercise',
-    'Optional.',
-  ),
-  SeedScheduleEntry({7}, '09:00', '10:00', 'Reading, review English'),
-  SeedScheduleEntry(
-    {7},
-    '10:00',
-    '11:30',
-    'Prepare food and meals for the week',
-  ),
-  SeedScheduleEntry({7}, '11:30', '14:00', 'Lunch and rest'),
-  SeedScheduleEntry({7}, '14:00', '15:00', 'Review the past week'),
-  SeedScheduleEntry({7}, '15:00', '17:00', 'Free time'),
-  SeedScheduleEntry(
-    {7},
-    '17:00',
-    '18:00',
-    'Prepare clothes and items for the new week',
-  ),
+  // Sunday: reset for the new week.
+  SeedScheduleEntry({7}, '07:00', '09:00', 'Reading / personal activities'),
+  SeedScheduleEntry({7}, '09:00', '11:00', 'Learning or creating', 'Optional.'),
+  SeedScheduleEntry({7}, '11:00', '13:30', 'Lunch, rest'),
+  SeedScheduleEntry({7}, '13:30', '17:00', 'Personal time, rest'),
+  SeedScheduleEntry({7}, '17:00', '18:00', 'Check food, prepare ingredients'),
+  SeedScheduleEntry({7}, '18:00', '18:45', 'Dinner'),
+  SeedScheduleEntry({7}, '18:45', '19:15', 'Daily meal prep', 'For Monday.'),
+  SeedScheduleEntry({7}, '19:15', '20:00', 'Weekly Review'),
+  SeedScheduleEntry({7}, '20:00', '20:30', 'Plan the new week'),
+  SeedScheduleEntry({7}, '20:30', '22:30', 'Relax'),
 ];
 
 const seedHabits = <SeedHabit>[
-  SeedHabit('English', {1, 2, 3, 4, 5, 6, 7}, 'Learn new material or review.'),
-  SeedHabit('Read a book', {1, 2, 3, 4, 5, 7}, '10-15 minutes or more.'),
-  SeedHabit('Exercise', {1, 3, 5}, 'Football, badminton, strength training.'),
-  SeedHabit('Code personal project', {2, 6}),
-  SeedHabit('Create content', {4, 6}, 'Script, film or edit video.'),
-  SeedHabit('Prepare meals', {1, 2, 3, 4, 7}, 'For the next day or the week.'),
-  SeedHabit('Go to bed on time', {1, 2, 3, 4, 7}, 'Target 21:30.'),
+  SeedHabit('English', _monToFri, '06:30-07:00.'),
+  SeedHabit('Reading', {1, 2, 3, 4, 5, 6, 7}, '15-30 minutes.'),
+  SeedHabit('Daily meal prep', {1, 2, 3, 4, 5, 7}, 'For the next day.'),
 ];

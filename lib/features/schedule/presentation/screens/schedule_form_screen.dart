@@ -13,6 +13,7 @@ import '../../domain/entities/schedule_input.dart';
 import '../providers/schedule_actions.dart';
 import '../providers/schedule_providers.dart';
 import '../widgets/schedule_formatting.dart';
+import '../../../../shared/theme/app_spacing.dart';
 
 /// Create (`/schedule/new`) or edit (`/schedule/:id/edit`) an event.
 ///
@@ -97,6 +98,7 @@ class _ScheduleFormState extends ConsumerState<_ScheduleForm> {
   late DateTime _date;
   late int _start;
   late int _end;
+  int? _reminder;
   bool _saving = false;
 
   bool get _isEditing => widget.entry != null;
@@ -113,6 +115,7 @@ class _ScheduleFormState extends ConsumerState<_ScheduleForm> {
     _date = entry?.date ?? today;
     _start = entry?.startMinuteOfDay ?? 9 * 60;
     _end = entry?.endMinuteOfDay ?? 10 * 60;
+    _reminder = entry?.reminderOffsetMinutes;
   }
 
   @override
@@ -186,6 +189,7 @@ class _ScheduleFormState extends ConsumerState<_ScheduleForm> {
       date: isRecurring ? null : _date,
       startMinuteOfDay: _start,
       endMinuteOfDay: _end,
+      reminderOffsetMinutes: _reminder,
     );
     final actions = ref.read(scheduleActionsProvider.notifier);
     final entry = widget.entry;
@@ -242,7 +246,7 @@ class _ScheduleFormState extends ConsumerState<_ScheduleForm> {
         child: Form(
           key: _formKey,
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(AppSpacing.m),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -261,7 +265,7 @@ class _ScheduleFormState extends ConsumerState<_ScheduleForm> {
                     }
                   },
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpacing.s),
                 TextFormField(
                   controller: _description,
                   minLines: 2,
@@ -269,7 +273,7 @@ class _ScheduleFormState extends ConsumerState<_ScheduleForm> {
                   textCapitalization: TextCapitalization.sentences,
                   decoration: const InputDecoration(labelText: 'Description'),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpacing.m),
                 SegmentedButton<ScheduleKind>(
                   segments: const [
                     ButtonSegment(
@@ -287,7 +291,7 @@ class _ScheduleFormState extends ConsumerState<_ScheduleForm> {
                   onSelectionChanged: (selected) =>
                       setState(() => _kind = selected.single),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpacing.m),
                 if (_kind == ScheduleKind.recurring)
                   DropdownButtonFormField<int>(
                     initialValue: _weekday,
@@ -311,7 +315,7 @@ class _ScheduleFormState extends ConsumerState<_ScheduleForm> {
                     icon: const Icon(Icons.event),
                     label: Text(localizations.formatFullDate(_date)),
                   ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpacing.m),
                 Row(
                   children: [
                     Expanded(
@@ -323,7 +327,7 @@ class _ScheduleFormState extends ConsumerState<_ScheduleForm> {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: OutlinedButton.icon(
                         onPressed: () => _pickTime(isStart: false),
@@ -335,7 +339,7 @@ class _ScheduleFormState extends ConsumerState<_ScheduleForm> {
                 ),
                 if (timeError != null)
                   Padding(
-                    padding: const EdgeInsets.only(top: 8),
+                    padding: const EdgeInsets.only(top: AppSpacing.s),
                     child: Text(
                       timeError,
                       style: theme.textTheme.bodySmall?.copyWith(
@@ -343,7 +347,25 @@ class _ScheduleFormState extends ConsumerState<_ScheduleForm> {
                       ),
                     ),
                   ),
-                const SizedBox(height: 24),
+                const SizedBox(height: AppSpacing.m),
+                DropdownButtonFormField<int?>(
+                  initialValue: _reminder,
+                  decoration: const InputDecoration(labelText: 'Reminder'),
+                  items: [
+                    const DropdownMenuItem(value: null, child: Text('Off')),
+                    for (final offset in reminderOffsets)
+                      DropdownMenuItem(
+                        value: offset,
+                        child: Text(
+                          offset == 0
+                              ? 'At the start'
+                              : '$offset minutes before',
+                        ),
+                      ),
+                  ],
+                  onChanged: (value) => setState(() => _reminder = value),
+                ),
+                const SizedBox(height: AppSpacing.l),
                 FilledButton(
                   onPressed: _saving ? null : _save,
                   child: const Text('Save'),

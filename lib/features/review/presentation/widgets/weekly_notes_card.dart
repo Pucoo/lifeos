@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../shared/widgets/state_views.dart';
 import '../providers/review_actions.dart';
+import '../../../../shared/theme/app_spacing.dart';
 
 /// The notes of one week, with an explicit Save button (requirement 5.3).
 ///
@@ -61,12 +62,12 @@ class _WeeklyNotesCardState extends ConsumerState<WeeklyNotesCard> {
   Widget build(BuildContext context) {
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpacing.m),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text('Notes', style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.s),
             TextField(
               controller: _controller,
               minLines: 4,
@@ -78,7 +79,7 @@ class _WeeklyNotesCardState extends ConsumerState<WeeklyNotesCard> {
                 border: OutlineInputBorder(),
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpacing.sm),
             Align(
               alignment: Alignment.centerRight,
               child: FilledButton(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../habits/domain/entities/habit_rules.dart';
 import '../../domain/entities/weekly_statistics.dart';
+import '../../../../shared/theme/app_spacing.dart';
 
 String _completionText(HabitCompletion completion) {
   final text = '${completion.completed} of ${completion.scheduled} completed';
@@ -27,7 +28,12 @@ class CompletedTasksCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.m,
+              AppSpacing.m,
+              AppSpacing.m,
+              AppSpacing.s,
+            ),
             child: Text(
               tasks.isEmpty
                   ? 'Tasks completed'
@@ -37,7 +43,12 @@ class CompletedTasksCard extends StatelessWidget {
           ),
           if (tasks.isEmpty)
             const Padding(
-              padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.m,
+                0,
+                AppSpacing.m,
+                AppSpacing.m,
+              ),
               child: Text('No tasks completed this week.'),
             )
           else
@@ -74,15 +85,20 @@ class HabitStatisticsCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.m,
+              AppSpacing.m,
+              AppSpacing.m,
+              AppSpacing.s,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('Habits', style: theme.textTheme.titleMedium),
                 if (ratio != null) ...[
-                  const SizedBox(height: 4),
+                  const SizedBox(height: AppSpacing.xs),
                   Text(_completionText(totals)),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpacing.s),
                   LinearProgressIndicator(
                     value: ratio,
                     semanticsLabel: 'Habit completion this week',
@@ -93,7 +109,12 @@ class HabitStatisticsCard extends StatelessWidget {
           ),
           if (habits.isEmpty)
             const Padding(
-              padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.m,
+                0,
+                AppSpacing.m,
+                AppSpacing.m,
+              ),
               child: Text('No habits scheduled this week.'),
             )
           else

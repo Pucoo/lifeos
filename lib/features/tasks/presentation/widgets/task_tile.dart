@@ -10,6 +10,7 @@ import '../../domain/entities/task.dart';
 import '../../domain/entities/task_rules.dart';
 import '../providers/task_actions.dart';
 import 'task_formatting.dart';
+import '../../../../shared/theme/app_spacing.dart';
 
 /// One task in a list: a completion checkbox, details, and a menu that
 /// only offers valid status changes (requirement 2.5).
@@ -41,7 +42,7 @@ class TaskTile extends ConsumerWidget {
     return ListTile(
       leading: task.isArchived
           ? const Padding(
-              padding: EdgeInsets.all(12),
+              padding: EdgeInsets.all(AppSpacing.sm),
               child: Icon(Icons.archive_outlined),
             )
           : Checkbox(

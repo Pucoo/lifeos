@@ -40,6 +40,7 @@ abstract final class ScheduleMapper {
       date: date,
       startMinuteOfDay: row.startMinuteOfDay,
       endMinuteOfDay: row.endMinuteOfDay,
+      reminderOffsetMinutes: row.reminderOffsetMinutes,
       isActive: row.isActive,
       createdAt: instantFromStorage(row.createdAtUtcMs),
       updatedAt: instantFromStorage(row.updatedAtUtcMs),
@@ -62,6 +63,7 @@ abstract final class ScheduleMapper {
         startMinuteOfDay: entry.startMinuteOfDay,
         endMinuteOfDay: entry.endMinuteOfDay,
         isRecurring: entry.isRecurring,
+        reminderOffsetMinutes: Value(entry.reminderOffsetMinutes),
         isActive: Value(entry.isActive),
         createdAtUtcMs: instantToStorage(entry.createdAt),
         updatedAtUtcMs: instantToStorage(entry.updatedAt),
@@ -80,6 +82,7 @@ abstract final class ScheduleMapper {
         startMinuteOfDay: Value(entry.startMinuteOfDay),
         endMinuteOfDay: Value(entry.endMinuteOfDay),
         isRecurring: Value(entry.isRecurring),
+        reminderOffsetMinutes: Value(entry.reminderOffsetMinutes),
         updatedAtUtcMs: Value(instantToStorage(entry.updatedAt)),
       );
 

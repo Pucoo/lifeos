@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/failures/failure.dart';
+import '../../shared/theme/app_spacing.dart';
 
 /// The text shown to the user for [error]. A [Failure] carries its own
 /// user-facing message. Anything else is unexpected and gets a generic
@@ -24,7 +25,7 @@ class LoadingView extends StatelessWidget {
   Widget build(BuildContext context) {
     return const Center(
       child: Padding(
-        padding: EdgeInsets.all(24),
+        padding: EdgeInsets.all(AppSpacing.l),
         child: CircularProgressIndicator(),
       ),
     );
@@ -53,26 +54,29 @@ class EmptyView extends StatelessWidget {
     final action = this.action;
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(AppSpacing.l),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(icon, size: 48, color: theme.colorScheme.outline),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpacing.sm),
             Text(
               title,
               style: theme.textTheme.titleMedium,
               textAlign: TextAlign.center,
             ),
             if (message != null) ...[
-              const SizedBox(height: 4),
+              const SizedBox(height: AppSpacing.xs),
               Text(
                 message,
                 style: theme.textTheme.bodyMedium,
                 textAlign: TextAlign.center,
               ),
             ],
-            if (action != null) ...[const SizedBox(height: 16), action],
+            if (action != null) ...[
+              const SizedBox(height: AppSpacing.m),
+              action,
+            ],
           ],
         ),
       ),

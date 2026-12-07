@@ -23,7 +23,7 @@ Separate presentation, domain, and data layers.
 - Handle loading, error, empty, and success states.
 
 ## Database and Migrations
-- Current schema version: 2.
+- Current schema version: 3.
 - Every schema change bumps `schemaVersion` and adds an explicit
   `if (from < N)` step in `onUpgrade`.
 - Migrations are additive. They never drop, rewrite or backfill

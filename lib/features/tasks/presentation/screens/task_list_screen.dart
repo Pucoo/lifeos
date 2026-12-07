@@ -7,6 +7,7 @@ import '../../../../shared/widgets/state_views.dart';
 import '../../domain/entities/task.dart';
 import '../providers/task_providers.dart';
 import '../widgets/task_tile.dart';
+import '../../../../shared/theme/app_spacing.dart';
 
 /// List filters. Active shows every non-archived task (the default).
 enum TaskListFilter {
@@ -39,7 +40,16 @@ class _TaskListScreenState extends ConsumerState<TaskListScreen> {
     final tasks = ref.watch(provider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Tasks')),
+      appBar: AppBar(
+        title: const Text('Tasks'),
+        actions: [
+          IconButton(
+            tooltip: 'Quick capture',
+            icon: const Icon(Icons.bolt_outlined),
+            onPressed: () => context.push(AppRoutes.capture),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push(AppRoutes.newTask),
         icon: const Icon(Icons.add),
@@ -49,12 +59,17 @@ class _TaskListScreenState extends ConsumerState<TaskListScreen> {
         children: [
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.sm,
+              vertical: AppSpacing.s,
+            ),
             child: Row(
               children: [
                 for (final filter in TaskListFilter.values)
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.xs,
+                    ),
                     child: ChoiceChip(
                       label: Text(filter.label),
                       selected: filter == _filter,
@@ -74,7 +89,9 @@ class _TaskListScreenState extends ConsumerState<TaskListScreen> {
               data: (tasks) => tasks.isEmpty
                   ? _EmptyTasks(filter: _filter)
                   : ListView.builder(
-                      padding: const EdgeInsets.only(bottom: 88),
+                      padding: const EdgeInsets.only(
+                        bottom: AppSpacing.fabClearance,
+                      ),
                       itemCount: tasks.length,
                       itemBuilder: (context, index) => TaskTile(
                         key: ValueKey(tasks[index].id),

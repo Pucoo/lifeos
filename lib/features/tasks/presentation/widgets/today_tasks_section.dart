@@ -6,6 +6,7 @@ import '../../../../app/router.dart';
 import '../../../../shared/widgets/state_views.dart';
 import '../providers/task_providers.dart';
 import 'task_tile.dart';
+import '../../../../shared/theme/app_spacing.dart';
 
 /// Tasks due today plus the "View All Tasks" action, shown on the Today
 /// screen (requirements 1.3, 1.6 and 1.7).
@@ -22,7 +23,12 @@ class TodayTasksSection extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.m,
+              AppSpacing.s,
+              AppSpacing.s,
+              0,
+            ),
             child: Wrap(
               alignment: WrapAlignment.spaceBetween,
               crossAxisAlignment: WrapCrossAlignment.center,
@@ -46,7 +52,12 @@ class TodayTasksSection extends ConsumerWidget {
             ),
             data: (tasks) => tasks.isEmpty
                 ? const Padding(
-                    padding: EdgeInsets.fromLTRB(16, 8, 16, 16),
+                    padding: EdgeInsets.fromLTRB(
+                      AppSpacing.m,
+                      AppSpacing.s,
+                      AppSpacing.m,
+                      AppSpacing.m,
+                    ),
                     child: Text('No tasks due today.'),
                   )
                 : Column(

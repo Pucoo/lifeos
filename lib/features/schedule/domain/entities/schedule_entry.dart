@@ -3,6 +3,9 @@ import '../../../../core/time/local_day.dart';
 /// Whether an entry repeats every week or happens once.
 enum ScheduleKind { recurring, oneTime }
 
+/// Allowed reminder offsets in minutes before the start.
+const reminderOffsets = [0, 5, 10, 15];
+
 /// A schedule event (design.md section 11.1). Immutable, with no Flutter or
 /// Drift imports.
 ///
@@ -19,6 +22,7 @@ class ScheduleEntry {
     this.date,
     required this.startMinuteOfDay,
     required this.endMinuteOfDay,
+    this.reminderOffsetMinutes,
     this.isActive = true,
     required this.createdAt,
     required this.updatedAt,
@@ -34,6 +38,10 @@ class ScheduleEntry {
   final DateTime? date;
   final int startMinuteOfDay;
   final int endMinuteOfDay;
+
+  /// Minutes before the start to remind (one of [reminderOffsets]), or null
+  /// for no reminder (1.0 spec, requirement 8.1).
+  final int? reminderOffsetMinutes;
   final bool isActive;
   final DateTime createdAt;
   final DateTime updatedAt;

@@ -44,6 +44,12 @@ class ScheduleRepositoryImpl implements ScheduleRepository {
   }
 
   @override
+  Stream<List<ScheduleEntry>> watchActiveEntries() => guardDatabaseStream(
+    _dataSource.watchActive().map(_toSortedEntries),
+    message: 'Could not load the schedule.',
+  );
+
+  @override
   Future<ScheduleEntry> getEntry(String id) => guardDatabase(() async {
     final row = await _dataSource.find(id);
     if (row == null) throw _notFound;

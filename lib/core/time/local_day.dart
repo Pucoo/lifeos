@@ -33,6 +33,14 @@ class LocalDayRange {
     return LocalDayRange._(date.toUtc(), nextWeek.toUtc());
   }
 
+  /// The [count] local days from [first], built from calendar fields.
+  factory LocalDayRange.days(DateTime first, int count) {
+    if (count < 1) throw ArgumentError.value(count, 'count', 'must be >= 1');
+    final date = localDateOnly(first);
+    final end = DateTime(date.year, date.month, date.day + count);
+    return LocalDayRange._(date.toUtc(), end.toUtc());
+  }
+
   /// UTC instant of local midnight at the start of the day (inclusive).
   final DateTime startUtc;
 

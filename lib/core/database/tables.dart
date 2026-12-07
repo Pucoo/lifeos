@@ -78,6 +78,11 @@ class ScheduleEntries extends Table {
   IntColumn get createdAtUtcMs => integer()();
   IntColumn get updatedAtUtcMs => integer()();
 
+  // Minutes before the start to remind (0, 5, 10 or 15). Null means no
+  // reminder. Added in schema version 3, declared last so upgraded and
+  // fresh databases keep the same column order. Existing rows get NULL.
+  IntColumn get reminderOffsetMinutes => integer().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -150,4 +155,80 @@ class WeeklyReviews extends Table {
   List<Set<Column>> get uniqueKeys => [
     {weekStartLocal},
   ];
+}
+
+/// Capture states (schema version 3).
+class CaptureStatus {
+  static const inbox = 'inbox';
+  static const note = 'note';
+}
+
+/// A quick capture (schema version 3): free text saved to the Inbox and
+/// processed later. Converting it to a task removes the capture.
+@DataClassName('Capture')
+@TableIndex(name: 'idx_captures_status', columns: {#status})
+class Captures extends Table {
+  TextColumn get id => text()();
+  TextColumn get content => text().withLength(min: 1, max: 1000)();
+  TextColumn get status =>
+      text().withDefault(const Constant(CaptureStatus.inbox))();
+  IntColumn get createdAtUtcMs => integer()();
+  IntColumn get updatedAtUtcMs => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// The Daily Wrap-up note of one local day (schema version 3).
+@DataClassName('DailyNote')
+class DailyNotes extends Table {
+  TextColumn get id => text()();
+  // Local calendar date "yyyy-MM-dd".
+  TextColumn get localDate => text()();
+  TextColumn get note => text().nullable()();
+  IntColumn get createdAtUtcMs => integer()();
+  IntColumn get updatedAtUtcMs => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {localDate},
+  ];
+}
+
+/// Up to three priority tasks picked for one local day (schema version 3).
+/// Removed with the task.
+@DataClassName('DailyPriority')
+@TableIndex(name: 'idx_daily_priorities_local_date', columns: {#localDate})
+class DailyPriorities extends Table {
+  TextColumn get id => text()();
+  // Local calendar date "yyyy-MM-dd" the priority is for.
+  TextColumn get localDate => text()();
+  TextColumn get taskId =>
+      text().references(Tasks, #id, onDelete: KeyAction.cascade)();
+  // 1 to 3.
+  IntColumn get position => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {localDate, taskId},
+    {localDate, position},
+  ];
+}
+
+/// App settings as key/value text pairs (schema version 3). The settings
+/// feature maps keys to typed values with defaults.
+@DataClassName('AppSetting')
+class AppSettings extends Table {
+  TextColumn get name => text()();
+  TextColumn get value => text()();
+  IntColumn get updatedAtUtcMs => integer()();
+
+  @override
+  Set<Column> get primaryKey => {name};
 }

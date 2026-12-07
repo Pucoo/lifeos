@@ -9,6 +9,7 @@ import '../../../../core/time/local_day.dart';
 import '../../../../shared/widgets/state_views.dart';
 import '../providers/habit_providers.dart';
 import '../widgets/habit_tile.dart';
+import '../../../../shared/theme/app_spacing.dart';
 
 /// Active habits with today's check-in and this week's completion
 /// (requirements 4.1, 4.3, 4.6).
@@ -43,7 +44,7 @@ class HabitsScreen extends ConsumerWidget {
     } else {
       final allLogs = logs.requireValue;
       body = ListView(
-        padding: const EdgeInsets.only(bottom: 88),
+        padding: const EdgeInsets.only(bottom: AppSpacing.fabClearance),
         children: [
           for (final habit in habits.requireValue)
             HabitTile(

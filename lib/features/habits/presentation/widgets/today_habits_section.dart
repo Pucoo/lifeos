@@ -10,6 +10,7 @@ import '../../../../shared/widgets/state_views.dart';
 import '../../domain/entities/habit_rules.dart';
 import '../providers/habit_providers.dart';
 import 'habit_tile.dart';
+import '../../../../shared/theme/app_spacing.dart';
 
 /// Habits scheduled today with their check-in, plus a link to the Habits
 /// tab, shown on the Today screen (requirements 1.4 and 1.6).
@@ -42,7 +43,12 @@ class TodayHabitsSection extends ConsumerWidget {
       ];
       body = todays.isEmpty
           ? const Padding(
-              padding: EdgeInsets.fromLTRB(16, 8, 16, 16),
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.m,
+                AppSpacing.s,
+                AppSpacing.m,
+                AppSpacing.m,
+              ),
               child: Text('No habits scheduled today.'),
             )
           : Column(
@@ -67,7 +73,12 @@ class TodayHabitsSection extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.m,
+              AppSpacing.s,
+              AppSpacing.s,
+              0,
+            ),
             child: Row(
               children: [
                 Expanded(

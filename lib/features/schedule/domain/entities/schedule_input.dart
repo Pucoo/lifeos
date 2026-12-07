@@ -21,6 +21,7 @@ class ScheduleInput {
     this.date,
     required this.startMinuteOfDay,
     required this.endMinuteOfDay,
+    this.reminderOffsetMinutes,
   });
 
   final String title;
@@ -36,11 +37,20 @@ class ScheduleInput {
   final int startMinuteOfDay;
   final int endMinuteOfDay;
 
+  /// One of [reminderOffsets], or null for no reminder.
+  final int? reminderOffsetMinutes;
+
   /// Returns the normalized input, or throws [ValidationFailure].
   ScheduleInput normalized() {
     final title = normalizeScheduleTitle(this.title);
     final description = normalizeScheduleDescription(this.description);
     validateScheduleTimes(startMinuteOfDay, endMinuteOfDay);
+    final reminder = reminderOffsetMinutes;
+    if (reminder != null && !reminderOffsets.contains(reminder)) {
+      throw const ValidationFailure(
+        'Remind at the start or 5, 10 or 15 minutes before.',
+      );
+    }
 
     final weekday = this.weekday;
     final date = this.date;
@@ -73,12 +83,14 @@ class ScheduleInput {
       date: date == null ? null : localDateOnly(date),
       startMinuteOfDay: startMinuteOfDay,
       endMinuteOfDay: endMinuteOfDay,
+      reminderOffsetMinutes: reminder,
     );
   }
 
   @override
   bool operator ==(Object other) =>
       other is ScheduleInput &&
+      other.reminderOffsetMinutes == reminderOffsetMinutes &&
       other.title == title &&
       other.description == description &&
       other.kind == kind &&
@@ -96,6 +108,7 @@ class ScheduleInput {
     date,
     startMinuteOfDay,
     endMinuteOfDay,
+    reminderOffsetMinutes,
   );
 }
 

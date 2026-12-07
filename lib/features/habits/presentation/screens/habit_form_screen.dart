@@ -12,6 +12,7 @@ import '../providers/habit_actions.dart';
 import '../providers/habit_providers.dart';
 import '../widgets/habit_dialogs.dart';
 import '../widgets/habit_formatting.dart';
+import '../../../../shared/theme/app_spacing.dart';
 
 const _allWeekdays = {1, 2, 3, 4, 5, 6, 7};
 
@@ -193,7 +194,7 @@ class _HabitFormState extends ConsumerState<_HabitForm> {
         child: Form(
           key: _formKey,
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(AppSpacing.m),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -212,7 +213,7 @@ class _HabitFormState extends ConsumerState<_HabitForm> {
                     }
                   },
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpacing.s),
                 TextFormField(
                   controller: _description,
                   minLines: 2,
@@ -220,9 +221,9 @@ class _HabitFormState extends ConsumerState<_HabitForm> {
                   textCapitalization: TextCapitalization.sentences,
                   decoration: const InputDecoration(labelText: 'Description'),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpacing.m),
                 Text('Repeats on', style: theme.textTheme.labelLarge),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpacing.s),
                 Wrap(
                   spacing: 8,
                   runSpacing: 4,
@@ -242,7 +243,7 @@ class _HabitFormState extends ConsumerState<_HabitForm> {
                   ],
                 ),
                 Padding(
-                  padding: const EdgeInsets.only(top: 8),
+                  padding: const EdgeInsets.only(top: AppSpacing.s),
                   child: weekdaysError == null
                       ? Text(
                           formatHabitWeekdays(_weekdays),
@@ -255,7 +256,7 @@ class _HabitFormState extends ConsumerState<_HabitForm> {
                           ),
                         ),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: AppSpacing.l),
                 FilledButton(
                   onPressed: _saving ? null : _save,
                   child: const Text('Save'),

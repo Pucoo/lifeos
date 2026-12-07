@@ -78,8 +78,146 @@ void main() {
       HabitLocalDataSource(app),
     ).watchHabits().first;
     expect(habits.length, seedHabits.length);
-    final exercise = habits.singleWhere((h) => h.name == 'Exercise');
-    expect(exercise.weekdays, {1, 3, 5});
+    final mealPrep = habits.singleWhere((h) => h.name == 'Daily meal prep');
+    expect(mealPrep.weekdays, {1, 2, 3, 4, 5, 7});
+  });
+
+  test('each weekday has no overlapping blocks within 06:00-23:00', () {
+    for (var weekday = 1; weekday <= 7; weekday++) {
+      final day =
+          seedScheduleEntries
+              .where((e) => e.weekdays.contains(weekday))
+              .toList()
+            ..sort(
+              (a, b) => parseMinuteOfDay(
+                a.start,
+              ).compareTo(parseMinuteOfDay(b.start)),
+            );
+      expect(day, isNotEmpty, reason: 'weekday $weekday');
+      expect(
+        parseMinuteOfDay(day.first.start),
+        greaterThanOrEqualTo(6 * 60),
+        reason: 'weekday $weekday',
+      );
+      expect(
+        parseMinuteOfDay(day.last.end),
+        lessThanOrEqualTo(23 * 60),
+        reason: 'weekday $weekday',
+      );
+      for (var i = 1; i < day.length; i++) {
+        expect(
+          parseMinuteOfDay(day[i].start),
+          greaterThanOrEqualTo(parseMinuteOfDay(day[i - 1].end)),
+          reason: 'weekday $weekday: ${day[i - 1].title} / ${day[i].title}',
+        );
+      }
+    }
+  });
+
+  test('matches the fixed points of the approved schedule', () {
+    bool has(int weekday, String start, String end, String title) =>
+        seedScheduleEntries.any(
+          (e) =>
+              e.weekdays.contains(weekday) &&
+              e.start == start &&
+              e.end == end &&
+              e.title == title,
+        );
+    expect(has(1, '18:00', '19:30', 'Football'), isTrue);
+    expect(has(3, '17:30', '19:30', 'Badminton'), isTrue);
+    expect(has(2, '19:30', '20:45', 'Coding / LifeOS'), isTrue);
+    expect(has(4, '19:30', '20:45', 'Content: TikTok / YouTube'), isTrue);
+    expect(has(7, '19:15', '20:00', 'Weekly Review'), isTrue);
+    for (final weekday in [1, 2, 3, 4, 5]) {
+      expect(has(weekday, '06:30', '07:00', 'English'), isTrue);
+      expect(has(weekday, '22:30', '23:00', 'Get ready for bed'), isTrue);
+    }
+  });
+
+  test('current seed ids never collide with legacy seed ids', () {
+    final legacy = {...legacyScheduleIds(), ...legacyHabitIds()};
+    expect(currentScheduleIds().where(legacy.contains), isEmpty);
+    expect(currentHabitIds().where(legacy.contains), isEmpty);
+  });
+
+  group('previous seed', () {
+    // Simulates a database seeded with the legacy seed: rows with the
+    // legacy ids, plus one habit log that must survive.
+    void insertLegacy(Database raw) {
+      final entry = raw.prepare('''
+        INSERT INTO schedule_entries
+          (id, title, day_of_week, start_minute_of_day, end_minute_of_day,
+           is_recurring, is_active, created_at_utc_ms, updated_at_utc_ms)
+        VALUES (?, 'old', 1, 0, 1, 1, 1, 0, 0)
+      ''');
+      for (final id in legacyScheduleIds()) {
+        entry.execute([id]);
+      }
+      entry.close();
+      final habit = raw.prepare('''
+        INSERT INTO habits
+          (id, name, is_active, created_at_utc_ms, updated_at_utc_ms)
+        VALUES (?, 'old', 1, 0, 0)
+      ''');
+      for (final id in legacyHabitIds()) {
+        habit.execute([id]);
+      }
+      habit.close();
+      raw.execute(
+        "INSERT INTO habit_logs (id, habit_id, local_date, status, "
+        "logged_at_utc_ms) VALUES ('log-1', ?, '2026-03-02', 'completed', 0)",
+        [legacyHabitIds().first],
+      );
+    }
+
+    int activeOld(Database raw) =>
+        raw
+                .select(
+                  "SELECT COUNT(*) FROM schedule_entries "
+                  "WHERE title = 'old' AND is_active = 1",
+                )
+                .first
+                .values
+                .first
+            as int;
+
+    final legacyRows =
+        legacyScheduleIds().toSet().length + legacyHabitIds().toSet().length;
+
+    test('without the flag it is left alone and reported', () {
+      final raw = sqlite3.open(file.path);
+      addTearDown(raw.close);
+      insertLegacy(raw);
+      final result = seedRoutine(raw);
+      expect(result.legacyActive, legacyRows);
+      expect(result.legacyDeactivated, 0);
+      expect(activeOld(raw), legacyScheduleIds().toSet().length);
+    });
+
+    test('--replace-previous-seed deactivates it and keeps logs', () {
+      final raw = sqlite3.open(file.path);
+      addTearDown(raw.close);
+      insertLegacy(raw);
+      final result = seedRoutine(raw, replacePrevious: true);
+      expect(result.legacyDeactivated, legacyRows);
+      expect(activeOld(raw), 0);
+      expect(count(raw, 'habit_logs'), 1);
+      expect(
+        count(raw, 'schedule_entries'),
+        legacyScheduleIds().toSet().length + expectedEntries,
+      );
+      final again = seedRoutine(raw, replacePrevious: true);
+      expect(again.legacyDeactivated, 0);
+    });
+
+    test('dry run with the flag changes nothing', () {
+      final raw = sqlite3.open(file.path);
+      addTearDown(raw.close);
+      insertLegacy(raw);
+      final result = seedRoutine(raw, replacePrevious: true, dryRun: true);
+      expect(result.legacyDeactivated, legacyRows);
+      expect(activeOld(raw), legacyScheduleIds().toSet().length);
+    });
   });
 
   test('running twice inserts nothing the second time', () {

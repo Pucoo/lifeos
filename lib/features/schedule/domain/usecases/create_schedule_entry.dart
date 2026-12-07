@@ -27,6 +27,7 @@ class CreateScheduleEntry {
       date: content.date,
       startMinuteOfDay: content.startMinuteOfDay,
       endMinuteOfDay: content.endMinuteOfDay,
+      reminderOffsetMinutes: content.reminderOffsetMinutes,
       createdAt: now,
       updatedAt: now,
     );
