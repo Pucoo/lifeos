@@ -2,6 +2,10 @@ import 'dart:async';
 
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
+// DriftRemoteException is how Drift reports errors from a background
+// isolate. The API is marked experimental, but it is the only way to
+// recognise those errors.
+// ignore: experimental_member_use
 import 'package:drift/remote.dart';
 
 import '../failures/failure.dart';
